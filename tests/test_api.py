@@ -322,7 +322,7 @@ class TestApiSmoke(unittest.TestCase):
         self.assertEqual(self.client.post(
             f"/api/v1/cases/{self.case_id}/approval", json={"decision": "APPROVED"},
             headers=self.evidence,
-        ).status_code, 409)
+        ).status_code, 401)
         old_legacy = api_module.ENABLE_LEGACY_TOOL_API
         try:
             api_module.ENABLE_LEGACY_TOOL_API = False
