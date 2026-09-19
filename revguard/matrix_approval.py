@@ -367,7 +367,7 @@ class MatrixApprovalBridge:
                 LOGGER.exception("matrix_approval_bridge_auth_failed")
                 try:
                     await asyncio.wait_for(self._stop.wait(), timeout=2.0)
-                except asyncio.TimeoutError:
+                except TimeoutError:
                     pass
         else:
             return
@@ -395,7 +395,7 @@ class MatrixApprovalBridge:
                 LOGGER.exception("matrix_approval_bridge_sync_failed")
                 try:
                     await asyncio.wait_for(self._stop.wait(), timeout=2.0)
-                except asyncio.TimeoutError:
+                except TimeoutError:
                     pass
 
     async def _handle_events(self, events: list[object], *, bot_subject: str) -> None:

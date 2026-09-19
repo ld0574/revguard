@@ -37,17 +37,17 @@ from .hitl import (
     load_human_approvers,
     verify_human_action_assertion,
 )
-from .matrix_team import (
-    MatrixClient,
-    MatrixSettings,
-    MatrixTeamRunner,
-    MatrixTransportError,
-)
 from .matrix_approval import (
     MatrixApprovalBridge,
     MatrixApprovalReply,
     PendingApprovalRequest,
     build_approval_result_message,
+)
+from .matrix_team import (
+    MatrixClient,
+    MatrixSettings,
+    MatrixTeamRunner,
+    MatrixTransportError,
 )
 from .mcp_server import SERVER_INJECTION_REF, hydrate_server_secrets
 from .mcp_team import McpTeamRunner
@@ -1288,7 +1288,7 @@ async def _stop_matrix_approval_bridge() -> None:
     if task is not None:
         try:
             await asyncio.wait_for(task, timeout=8.0)
-        except (asyncio.CancelledError, asyncio.TimeoutError):
+        except (asyncio.CancelledError, TimeoutError):
             task.cancel()
 
 
