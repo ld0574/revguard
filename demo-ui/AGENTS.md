@@ -17,9 +17,9 @@ Build app UI in `src/`. Keep `.openai/hosting.json`, `worker/index.js`, `scripts
   direction.
 - Keep the detailed evidence table, policy time-travel timeline, calculation ledger, capability
   constraints, Agent responsibility matrix, and immutable audit trail from the approved fusion.
-- The UI must disclose synthetic business data and real executable workflow at all times.
+- Do not show the retired header disclosure `合成业务数据 · 真实运行链路` or the footer disclaimer `合成业务数据，仅用于演示验证；不代表真实企业交易。` in the WebUI.
 - Core actions must use the RevGuard API; do not hard-code a successful or rolled-back outcome.
-- The Grafana tab is a full-width, read-only view of all cases. Hide selected-case controls there, retain the synthetic-data disclosure, and never substitute static numbers for unavailable telemetry.
+- The Grafana tab is a full-width, read-only view of all cases. Hide selected-case controls there and never substitute static numbers for unavailable telemetry.
 - Use dark navy, cyan structure, orange governed action, red verification failure, and green safe
   restoration. Avoid generic dashboard KPI grids, chat UI, decorative graphs, and cyberpunk excess.
 - Keep Agent task rows dense: transport labels such as “MCP 网关” are compact metadata, while

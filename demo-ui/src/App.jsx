@@ -322,7 +322,6 @@ function Header({ snapshot, cases, caseId, busy, onReset, onCaseChange, mode }) 
         </select><span className="risk-pill">{risk}</span>{mcpTeam && <span className="mcp-pill">MCP 参考链路</span>}{matrixTeam && <span className="mcp-pill matrix-pill">AgentTeams · Matrix</span>}
         <span className="approval-label">人工审批</span></>}
       </div>
-      <div className="disclosure">{mode === "public-data" ? "公开真实交易 · 合成结算与异常" : "合成业务数据 · 真实运行链路"}</div>
       <div className="top-actions">
         {mode ? <span className="observability-mode">{mode === "public-data" ? "三真一合成 · 可复算" : "实时观测 · 只读展示"}</span> : <><span className="health-pill">审批与写后验证约束</span>
         <button className="icon-button" onClick={onReset} disabled={busy} title="谨慎操作：重置全部演示案件，会影响其他案件">
@@ -982,7 +981,7 @@ export function App() {
       {notice && <div className="system-banner notice-banner"><CheckCircle weight="fill" />{notice}</div>}
       <main>{!globalView && <><SummaryStrip snapshot={snapshot} /><Pipeline snapshot={snapshot} busy={busy || teamRunning} onRun={onRun} onApprove={onApprove} onInspect={onInspect} onReprepare={onReprepare} /></>}
         <div className={`workspace ${globalView ? "workspace-observability" : ""}`}><section className="content-area"><nav className="tabs" aria-label="案件详情视图">{tabs.map(([id, label, Icon]) => <button className={tab === id ? "active" : ""} onClick={() => setTab(id)} key={id}><Icon weight="duotone" />{label}</button>)}</nav>{tab === "decision" && <DecisionView snapshot={snapshot} />}{tab === "audit" && <TraceView snapshot={snapshot} />}{tab === "permissions" && <Permissions snapshot={snapshot} evidence={engineering} />}{tab === "value" && <BusinessValueSimulator evidence={engineering} />}{tab === "public-data" && <PublicDataExperiment evidence={engineering} />}{tab === "engineering" && <EngineeringEvidence evidence={engineering} />}{tab === "observability" && <ObservabilityView readStatus={readObservability} />}</section>{!globalView && <SafetyRail snapshot={snapshot} onExport={onExport} />}</div>
-      </main><footer><span>RevGuard 面向企业渠道佣金结算异常的多智能体治理平台</span><span>合成业务数据，仅用于演示验证；不代表真实企业交易。</span><span><Clock weight="bold" />{formatBeijingDateTime(beijingNow)}</span></footer>
+      </main><footer><span>RevGuard 面向企业渠道佣金结算异常的多智能体治理平台</span><span><Clock weight="bold" />{formatBeijingDateTime(beijingNow)}</span></footer>
       <HumanActionDialog intent={humanAction} caseId={caseId} busy={busy} onClose={() => setHumanAction(null)} onCommit={commitHumanAction} />
     </div>
   );

@@ -44,8 +44,6 @@ button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 .matrix-pill { display: inline-flex; align-items: center; gap: 5px; color: #66e8ff; border-color: #1687a5; background: #062c3a; }
 .matrix-pill > span, .runtime-live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px rgba(61, 217, 151, .7); }
 .approval-label { color: #c5d7e5; font-size: 13px; }
-.disclosure { grid-column: 1 / -1; grid-row: 2; color: #b6cad9; font-size: 11px; text-align: center; line-height: 1.5; }
-.disclosure span { color: var(--muted); margin-left: 6px; }
 .health-pill { color: #c5d7e5; font-size: 11px; border: 1px solid var(--line-bright); background: var(--surface-2); padding: 7px 9px; border-radius: 6px; }
 .health-dot { display: inline-block; width: 7px; height: 7px; background: var(--green); border-radius: 50%; margin-right: 6px; }
 .icon-button { display: flex; align-items: center; gap: 6px; color: #c9dceb; background: transparent; border: 1px solid var(--line-bright); border-radius: 6px; padding: 7px 9px; cursor: pointer; }
