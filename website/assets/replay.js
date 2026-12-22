@@ -349,9 +349,9 @@
       : '<span class="health-pill"><i class="health-dot"></i>静态回放 · 只读</span><span class="status-mini outcome-' + statusTone() + '">' + esc(status) + "</span>";
     const disclosure = globalView ? '<div class="disclosure">' + (publicMode ? "公开真实交易 · 合成结算与异常" : "合成业务数据 · 真实运行链路") + "</div>" : "";
     topbar.innerHTML =
-      '<div class="brand-group"><svg class="brand-mark" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M216,56v56c0,96-88,120-88,120S40,208,40,112V56a8,8,0,0,1,8-8H208A8,8,0,0,1,216,56Z" opacity="0.2"></path><path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"></path></svg><span class="brand-name">RevGuard</span><span class="top-divider"></span>' + brandEnd + '</div>' +
+      '<div class="brand-group"><a class="brand-home" href="./" title="返回 RevGuard 产品首页"><svg class="brand-mark" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M216,56v56c0,96-88,120-88,120S40,208,40,112V56a8,8,0,0,1,8-8H208A8,8,0,0,1,216,56Z" opacity="0.2"></path><path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"></path></svg><span class="brand-name">RevGuard</span></a><span class="top-divider"></span>' + brandEnd + '</div>' +
       disclosure +
-      '<div class="top-actions">' + (globalView ? topActions : '<span class="health-pill">审批与写后验证约束</span><button class="icon-button" type="button" disabled aria-label="静态回放不允许重置"><span aria-hidden="true">↻</span><span>重置全部</span></button>' + topActions) + "</div>";
+      '<div class="top-actions"><a class="home-pill" href="./">← 产品首页</a>' + (globalView ? topActions : '<span class="health-pill">审批与写后验证约束</span><button class="icon-button" type="button" disabled aria-label="静态回放不允许重置"><span aria-hidden="true">↻</span><span>重置全部</span></button>' + topActions) + "</div>";
     document.title = globalView ? "RevGuard · " + (publicMode ? "公开数据实验" : "全局运行总览") : "RevGuard · " + (c.case_id || "运行") + " 运行回放";
     $("case-select")?.addEventListener("change", (event) => loadCase(event.target.value));
   }
@@ -659,7 +659,7 @@
     const ledger = [
       ["捕获类型", provenance.capture_kind || "CAPTURED_FROM_RUNTIME", "真实运行记录导出"],
       ["回放包版本", state.bundle.release || "0.6.0", "正式托管包"],
-      ["真实运行来源", provenance.source_release || "—", "202 捕获时服务版本"],
+      ["真实运行来源", provenance.source_release || "—", "运行时捕获的服务版本"],
       ["数据后端", provenance.backend || "polardb", "只作为溯源字段展示"],
       ["台账性质", state.bundle.disclosure?.ledger || "simulated", "回放不写入"],
     ];
@@ -766,8 +766,8 @@
     ];
     const statusPanels =
       '<div class="grafana-extra-grid">' +
-        barPanel("全部案件 · 当前状态分布", "当前录制的全局状态快照", [["CLOSED", 30], ["CREATED", 30], ["FAILED", 10], ["ROLLED_BACK", 10], ["WAITING_FOR_APPROVAL", 30]], "orange") +
-        '<section class="grafana-extra-panel grafana-status-panel"><div class="grafana-extra-heading"><strong>Agent 任务 · 当前状态分布</strong><span>全局录制快照</span></div><div class="grafana-status-value"><span>PENDING</span><strong>1</strong><span>SUCCEEDED</span><strong>68</strong></div></section>' +
+        barPanel("全部案件 · 当前状态分布", "静态全局状态快照", [["CLOSED", 30], ["CREATED", 30], ["FAILED", 10], ["ROLLED_BACK", 10], ["WAITING_FOR_APPROVAL", 30]], "orange") +
+        '<section class="grafana-extra-panel grafana-status-panel"><div class="grafana-extra-heading"><strong>Agent 任务 · 当前状态分布</strong><span>静态全局快照</span></div><div class="grafana-status-value"><span>PENDING</span><strong>1</strong><span>SUCCEEDED</span><strong>68</strong></div></section>' +
       '</div>';
     const databaseStats =
       '<div class="grafana-extra-stat-grid">' +
@@ -776,11 +776,11 @@
         stat("副本降级到主库", "0") +
       '</div>';
     const moneyPanel = '<div class="grafana-extra-grid">' +
-      barPanel("资金操作状态", "当前录制快照", [["POSTED", 75], ["REVERSED", 50], ["DRAFT", 5]], "green") +
-      '<section class="grafana-extra-panel grafana-disclosure-panel"><div class="grafana-extra-heading"><strong>静态回放边界</strong><span>只读</span></div><p>以下面板按真实 Grafana dashboard 的 provision 顺序保留；图表数据为本次线上运行录制快照，不会重新连接 Prometheus、PolarDB 或 ERPNext。</p><code>PolarDB · ERPNext · AgentTeams · Grafana</code></section>' +
+      barPanel("资金操作状态", "静态运行快照", [["POSTED", 75], ["REVERSED", 50], ["DRAFT", 5]], "green") +
+      '<section class="grafana-extra-panel grafana-disclosure-panel"><div class="grafana-extra-heading"><strong>静态回放边界</strong><span>只读</span></div><p>以下面板按真实 Grafana dashboard 的 provision 顺序保留；图表数据为完整运行栈导出的静态快照，不会重新连接 Prometheus、PolarDB 或 ERPNext。</p><code>PolarDB · ERPNext · AgentTeams · Grafana</code></section>' +
     '</div>';
     return '<section class="observability-screen">' +
-      '<div class="observability-toolbar"><div class="observability-heading"><span class="grafana-mark">▥</span><div><h2>运行与资金恢复</h2><p>全部案件 · 静态运行指标 · 合成业务数据 · 录制快照</p></div></div><div class="observability-actions"><span class="observability-mode">Grafana · 只读</span><span class="health-pill">STATIC · READ ONLY</span></div></div>' +
+      '<div class="observability-toolbar"><div class="observability-heading"><span class="grafana-mark">▥</span><div><h2>运行与资金恢复</h2><p>全部案件 · 静态运行指标 · 合成业务数据 · 只读快照</p></div></div><div class="observability-actions"><span class="observability-mode">Grafana · 只读</span><span class="health-pill">STATIC · READ ONLY</span></div></div>' +
       '<div class="grafana-live-dashboard"><div class="grafana-live-header"><strong>RevGuard · 运行与资金恢复</strong><div class="grafana-time-controls"><span>◀</span><b>◷ Last 30 minutes</b><em>CST</em><span>▶</span><span>⌕</span><b>Refresh</b><em>15s</em></div></div><div class="grafana-live-stat-grid">' + stats + '</div><div class="grafana-chart-grid">' +
         chart("API 请求速率 · 按响应类别", twoX + fourX, apiPath, apiFill, "green") +
         chart("业务 API 响应延迟 · P95", '<i class="legend-dot green"></i>业务 API P95', flatPath, "M52 187L150 187L250 187L350 187L450 187L550 187L700 187V187H52Z", "green") +
@@ -812,13 +812,13 @@
     const actionLabel = approvalActionLabel(action);
     const approvalId = approval.approval_id || (approval.bullets || [])
       .map((item) => String(item).match(/审批单\s+([^，。\s]+)/)?.[1])
-      .find(Boolean) || "录制审批单";
+      .find(Boolean) || "历史审批单";
     const recordedDecision = approval.subtitle || "APPROVED";
     const error = demo.message ? '<div class="human-dialog-error"><span aria-hidden="true">!</span>' + esc(demo.message) + "</div>" : "";
     const body = demo.committed
         ? '<div class="human-proof-panel"><div class="human-proof-success"><span class="approval-proof-icon" aria-hidden="true">✓</span><div><strong>静态审批动作已记录</strong><small>' + esc(demo.username || "finance-lead") + ' · 本地回放身份验证通过</small></div><span>只读演示</span></div>' +
         '<div class="human-proof-binding"><div><span>绑定案件</span><code>' + esc(state.bundle.case?.case_id) + '</code></div><div><span>绑定审批单</span><code>' + esc(approvalId) + '</code></div><div><span>绑定动作</span><strong>' + esc(approvalActionLabel(demo.committed)) + '</strong></div></div>' +
-        '<div class="approval-static-disclosure">本次选择不会调用 202 API，也不会改写正式运行记录；录制快照中的正式结果仍为 <strong>' + esc(recordedDecision) + ' · ' + esc(state.bundle.case?.status || "CLOSED") + '</strong>。</div>' +
+        '<div class="approval-static-disclosure">本次选择不会调用后端 API，也不会改写原始运行记录；快照中的正式结果仍为 <strong>' + esc(recordedDecision) + ' · ' + esc(state.bundle.case?.status || "CLOSED") + '</strong>。</div>' +
         '<div class="human-modal-actions"><button type="button" class="human-secondary" data-reset-approval>重新选择</button><button type="button" class="human-secondary" data-close-approval>返回回放</button></div></div>'
       : '<div class="decision-switch" aria-label="选择审批结论"><button type="button" class="' + (action === "APPROVED" ? "active approve" : "") + '" data-approval-decision="APPROVED">批准</button><button type="button" class="' + (action === "REJECTED" ? "active reject" : "") + '" data-approval-decision="REJECTED">驳回</button></div>' +
         '<div class="human-login-form"><label><span>AgentTeams 审批账号</span><input data-approval-input="username" value="' + esc(demo.username) + '" autocomplete="username" aria-label="AgentTeams 审批账号"></label>' +
@@ -826,7 +826,7 @@
         '<label class="human-comment"><span>审批意见</span><textarea data-approval-input="comment" rows="3" maxlength="500">' + esc(demo.comment) + '</textarea></label>' +
         '<div class="approval-static-hint">合成演示账号已预填。点击下方任一动作，即完成本地身份验证与“' + esc(actionLabel) + '”动作记录，不会发送网络请求。</div>' + error +
         '<div class="human-modal-actions approval-choice-actions"><button type="button" class="human-primary" data-approval-submit="APPROVED">同意并记录</button><button type="button" class="human-primary danger" data-approval-submit="REJECTED">驳回并记录</button></div></div>';
-    overlay.innerHTML = '<div class="human-modal-backdrop" role="presentation"><section class="human-modal" role="dialog" aria-modal="true" aria-labelledby="replay-human-action-title"><div class="human-modal-header"><div><span>人工控制边界 · 静态回放</span><h2 id="replay-human-action-title">AgentTeams 审批人身份验证</h2></div><button type="button" data-close-approval aria-label="关闭">×</button></div><div class="human-binding-strip">' + iconSvg("approval", "approval-dialog-icon") + '<div><strong>证明只绑定本案与本次“' + esc(actionLabel) + '”动作</strong><small>页面只读取已录制的脱敏数据；账号和密码是合成演示值，不会发往 202，也不会写入案件、日志或 Trace。</small></div></div>' + body + '</section></div>';
+    overlay.innerHTML = '<div class="human-modal-backdrop" role="presentation"><section class="human-modal" role="dialog" aria-modal="true" aria-labelledby="replay-human-action-title"><div class="human-modal-header"><div><span>人工控制边界 · 静态回放</span><h2 id="replay-human-action-title">AgentTeams 审批人身份验证</h2></div><button type="button" data-close-approval aria-label="关闭">×</button></div><div class="human-binding-strip">' + iconSvg("approval", "approval-dialog-icon") + '<div><strong>证明只绑定本案与本次“' + esc(actionLabel) + '”动作</strong><small>页面只读取已托管的脱敏快照；账号和密码是合成演示值，不会发送至后端服务，也不会写入案件、日志或 Trace。</small></div></div>' + body + '</section></div>';
   }
 
   function renderRail() {
@@ -996,7 +996,7 @@
         return Array.from(new Uint8Array(digest)).map((value) => value.toString(16).padStart(2, "0")).join("");
       }
     } catch (_error) {
-      // The 202 demo is served over HTTP, where Web Crypto may be unavailable.
+      // HTTP preview environments may not expose Web Crypto.
     }
     return sha256Fallback(bytes);
   };
@@ -1105,7 +1105,7 @@
       `- 真实运行来源：${p.source_release || "—"}`,
       `- 捕获类型：${p.capture_kind || "CAPTURED_FROM_RUNTIME"}`,
       `- 业务数据：${bundle.disclosure?.business_data || "synthetic"}`,
-      `- 运行组件：AgentTeams、PolarDB、ERPNext、Grafana · 8 核 24G 线上环境`,
+      `- 运行栈组件：AgentTeams、PolarDB、ERPNext、Grafana`,
       "",
       "## 文件说明",
       "",
@@ -1205,7 +1205,7 @@
       render();
       const notice = $("capture-notice");
       notice.hidden = ["public-data", "observability"].includes(state.tab);
-      notice.textContent = "真实环境线上运行 AgentTeams、PolarDB、ERPNext、Grafana 等组件，配置 8 核 24G；GitHub Pages / ModelScope 达不到运行要求，所以 Demo 只能静态回放录制脚本了。";
+      notice.textContent = "交互式沙盒模式：当前页面基于完整运行栈（AgentTeams / PolarDB / ERPNext / Grafana）导出的脱敏运行快照进行静态回放，支持单步推演、模拟人审与证据包导出，不连接后端服务。";
       if (state.playing) playTick();
     } catch (error) {
       $("tab-content").innerHTML = '<div class="capture-notice">静态记录读取失败：' + esc(error.message) + "</div>";

@@ -6,15 +6,57 @@
 <title>404 · RevGuard</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23071523' stroke='%231fb6ff' stroke-width='2' d='M5 4h22v14c0 5-6 9-11 12C11 27 5 23 5 18Z'/%3E%3Cpath fill='none' stroke='%231fb6ff' stroke-width='2' d='m10 15 4 4 8-9'/%3E%3C/svg%3E" />
 <style>
-body{background:#081527;color:#e8f1fa;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}
-a{color:#00d8c8}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: radial-gradient(ellipse 70% 60% at 50% 25%, rgba(0, 216, 200, 0.1), transparent 65%), #050d18;
+  color: #ecf4fc;
+  font-family: Inter, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  display: flex;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+}
+.box {
+  max-width: 480px;
+  padding: 40px 32px;
+  border-radius: 16px;
+  border: 1px solid rgba(118, 178, 224, 0.24);
+  background: rgba(10, 25, 44, 0.9);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+.code {
+  font-family: "JetBrains Mono", "SF Mono", Menlo, monospace;
+  font-size: 64px;
+  font-weight: 760;
+  line-height: 1.1;
+  color: #00d8c8;
+  margin-bottom: 12px;
+}
+p { color: #9ab3ca; font-size: 15px; line-height: 1.7; }
+.actions { margin-top: 26px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+a {
+  display: inline-block;
+  padding: 10px 20px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 620;
+  text-decoration: none;
+}
+a.primary { background: linear-gradient(135deg, #00e0cf 0%, #1fb6ff 100%); color: #031521; }
+a.ghost { border: 1px solid rgba(118, 178, 224, 0.32); color: #ecf4fc; }
+a.ghost:hover { border-color: #00d8c8; color: #00d8c8; }
 </style>
 </head>
 <body>
-<div>
-  <h1 style="font-size:64px;color:#00d8c8;margin-bottom:8px">404</h1>
-  <p style="color:#9fb6cd">页面不存在 — 该路径未进入允许列表，与 RevGuard 的能力令牌一样严格。</p>
-  <p style="margin-top:18px"><a href="/">返回首页</a></p>
-</div>
+<main class="box">
+  <div class="code">404</div>
+  <p>页面不存在 — 该路径不在允许列表中，就像 RevGuard 的能力令牌边界一样严格。</p>
+  <div class="actions">
+    <a class="primary" href="/revguard/">返回产品首页</a>
+    <a class="ghost" href="/revguard/replay.html">进入交互式演示</a>
+  </div>
+</main>
 </body>
 </html>

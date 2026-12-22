@@ -33,6 +33,10 @@ button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 .topbar .brand-group { flex-wrap: wrap; }
 .topbar .top-actions { grid-column: 2; grid-row: 1; justify-self: end; }
 .brand-group, .top-actions { display: flex; align-items: center; gap: 11px; white-space: nowrap; }
+.brand-home { display: inline-flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; }
+.brand-home:hover .brand-name { color: var(--cyan); }
+.home-pill { display: inline-flex; align-items: center; color: #c5d7e5; font-size: 11px; text-decoration: none; border: 1px solid var(--line-bright); background: var(--surface-2); padding: 6px 10px; border-radius: 6px; }
+.home-pill:hover { border-color: var(--cyan); color: var(--cyan); background: var(--surface-3); }
 .brand-mark { color: var(--cyan); font-size: 28px; }
 .brand-name { font-size: 21px; font-weight: 760; letter-spacing: -.03em; }
 .top-divider { width: 1px; height: 24px; background: var(--line-bright); }
@@ -518,7 +522,7 @@ footer span { display: flex; align-items: center; gap: 5px; }
   .brand-name { font-size: 19px; }
   .case-select { flex: 1 1 145px; min-width: 0; max-width: none; }
   .brand-group > .mcp-pill { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-  .approval-label, .status-mini, .health-pill { display: none; }
+  .approval-label, .status-mini, .health-pill, .home-pill { display: none; }
   .top-actions { justify-content: flex-start; flex-wrap: wrap; }
   .top-actions .icon-button { display: none; }
   .global-mode .top-actions { display: none; }

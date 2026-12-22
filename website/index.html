@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RevGuard — 面向高风险资金业务的多 Agent 治理控制面</title>
-<meta name="description" content="RevGuard 把确定性金额计算、真人授权、受控执行、独立复核与未知结果恢复串成闭环的 Agent 资金治理控制面。GOAI 开源大赛 Agent Infra 赛道决赛项目。">
-<meta property="og:title" content="RevGuard — Agent 资金治理控制面">
-<meta property="og:description" content="确定性金额内核 + 审批参数承诺 + 执行引用监视器 + 真人审批门禁 + 执行/验证分离 + 未知结果恢复。真实 ERPNext、真实 AgentTeams 协作、真实 PostgreSQL 写入与故障恢复。">
+<meta name="description" content="RevGuard 是面向渠道佣金与结算对账等高风险资金业务的开源多 Agent 治理控制面：确定性金额内核、审批参数承诺、执行引用监视器、真人审批门禁、执行/验证分离与未知结果安全恢复。">
+<meta property="og:title" content="RevGuard — 面向高风险资金业务的多 Agent 治理控制面">
+<meta property="og:description" content="确定性控制面与 LLM 语义面强制切分：确定性金额内核、审批参数承诺、真人审批门禁、执行/验证分离与未知结果安全恢复。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ld0574.github.io/revguard/">
 <meta property="og:site_name" content="RevGuard">
@@ -16,278 +16,1553 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="RevGuard — 面向高风险资金业务的多 Agent 治理控制面">
-<meta name="twitter:description" content="确定性金额内核 + 真人审批门禁 + 执行/验证分离 + 未知结果恢复，真实 ERPNext、AgentTeams/Matrix、PostgreSQL 与故障恢复。">
+<meta name="twitter:description" content="确定性金额内核 + 审批参数承诺 + 真人审批门禁 + 执行/验证分离 + 未知结果恢复，支持 ERPNext、AgentTeams/Matrix 与 PolarDB。">
 <meta name="twitter:image" content="https://ld0574.github.io/revguard/og-image.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23071523' stroke='%231fb6ff' stroke-width='2' d='M5 4h22v14c0 5-6 9-11 12C11 27 5 23 5 18Z'/%3E%3Cpath fill='none' stroke='%231fb6ff' stroke-width='2' d='m10 15 4 4 8-9'/%3E%3C/svg%3E" />
 <style>
-:root{
-  --bg:#081527; --bg2:#0b1f3a; --panel:#0e2647; --panel2:#122e52;
-  --ink:#e8f1fa; --ink-dim:#9fb6cd; --line:#1d3c63;
-  --cyan:#00d8c8; --orange:#ff9040; --red:#ff6470; --green:#3ddc97;
+:root {
+  --bg: #050d18;
+  --bg-elevated: #081424;
+  --surface: #0a192c;
+  --surface-2: #0f223a;
+  --surface-3: #142c49;
+  --line: rgba(118, 178, 224, 0.16);
+  --line-strong: rgba(118, 178, 224, 0.32);
+  --ink: #ecf4fc;
+  --ink-dim: #9ab3ca;
+  --ink-muted: #6f8aa3;
+  --cyan: #00d8c8;
+  --blue: #1fb6ff;
+  --amber: #ff9442;
+  --amber-bg: rgba(255, 148, 66, 0.12);
+  --amber-line: rgba(255, 148, 66, 0.42);
+  --green: #35d07f;
+  --green-bg: rgba(53, 208, 127, 0.12);
+  --red: #ff5c67;
+  --red-bg: rgba(255, 92, 103, 0.12);
+  --mono: "JetBrains Mono", "SF Mono", Menlo, Consolas, ui-monospace, monospace;
+  --sans: Inter, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --radius: 12px;
+  --radius-sm: 8px;
 }
-*{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,sans-serif;line-height:1.75}
-a{color:var(--cyan);text-decoration:none}
-a:hover{text-decoration:underline}
-.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
-header.site{position:sticky;top:0;background:rgba(8,21,39,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:9}
-header.site .wrap{display:flex;align-items:center;gap:20px;height:60px}
-.logo{font-weight:700;font-size:19px;color:var(--ink)}
-.logo b{color:var(--cyan)}
-nav{margin-left:auto;display:flex;gap:18px;flex-wrap:wrap}
-nav a{color:var(--ink-dim);font-size:14px}
-nav a:hover{color:var(--cyan);text-decoration:none}
-.hero{padding:88px 0 72px;background:linear-gradient(160deg,var(--bg) 40%,var(--bg2) 100%);border-bottom:1px solid var(--line)}
-.hero .tag{display:inline-block;border:1px solid var(--cyan);color:var(--cyan);border-radius:999px;padding:2px 14px;font-size:13px;margin-bottom:20px}
-.hero h1{font-size:clamp(28px,5vw,44px);line-height:1.25;font-weight:700}
-.hero h1 span{color:var(--cyan)}
-.hero p.sub{margin-top:18px;max-width:760px;color:var(--ink-dim);font-size:17px}
-.badges{margin-top:22px;display:flex;gap:10px;flex-wrap:wrap}
-.badge{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 12px;font-size:13px;color:var(--ink-dim)}
-.badge b{color:var(--ink);font-weight:600}
-.cta{margin-top:30px;display:flex;gap:14px;flex-wrap:wrap}
-.btn{display:inline-block;padding:11px 26px;border-radius:8px;font-size:15px;font-weight:600;border:1px solid transparent}
-.btn.primary{background:var(--cyan);color:#052018}
-.btn.primary:hover{filter:brightness(1.1);text-decoration:none}
-.btn.ghost{border-color:var(--line);color:var(--ink)}
-.btn.ghost:hover{border-color:var(--cyan);color:var(--cyan);text-decoration:none}
-section{padding:64px 0;border-bottom:1px solid var(--line)}
-h2{font-size:26px;margin-bottom:8px}
-h2 em{font-style:normal;color:var(--orange);font-size:15px;display:block;margin-bottom:6px;letter-spacing:2px}
-.lead{color:var(--ink-dim);max-width:780px;margin-bottom:30px}
-.grid{display:grid;gap:18px}
-.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
-.g3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px}
-.card h3{font-size:17px;margin-bottom:8px;color:var(--ink)}
-.card p{font-size:14.5px;color:var(--ink-dim)}
-.card .kpi{font-size:30px;font-weight:700;color:var(--cyan);line-height:1.2}
-.card .kpi small{font-size:14px;color:var(--ink-dim);font-weight:400}
-.case{border-left:3px solid var(--cyan)}
-.case.rollback{border-left-color:var(--orange)}
-.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px}
-.flow .step{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font-size:13.5px}
-.flow .gate{background:#3a1e14;border-color:#7a4620;color:var(--orange);font-weight:600}
-.flow .arrow{color:var(--ink-dim);font-size:14px}
-table{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}
-th,td{border:1px solid var(--line);padding:9px 12px;text-align:left}
-th{background:var(--panel2);color:var(--ink)}
-td{color:var(--ink-dim)}
-.tag-live{color:var(--green);font-weight:600}
-.tag-synth{color:var(--orange)}
-.tag-pub{color:var(--cyan)}
-pre.code{background:#07101f;border:1px solid var(--line);border-radius:10px;padding:18px;overflow-x:auto;font-size:13px;line-height:1.6;color:#c8e6f5;font-family:"SF Mono",Menlo,Consolas,monospace;margin-top:16px}
-.note{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:16px 18px;font-size:14px;color:var(--ink-dim);margin-top:20px}
-.note b{color:var(--ink)}
-.architecture-figure{margin-top:24px;background:#f4f8fc;border:1px solid var(--line);border-radius:12px;padding:12px;overflow:hidden}
-.architecture-figure img{display:block;width:100%;height:auto;border-radius:8px}
-.architecture-figure figcaption{padding:10px 4px 2px;color:#52677d;font-size:13px}
-footer{padding:40px 0 60px;color:var(--ink-dim);font-size:13.5px}
-footer .links{display:flex;gap:18px;flex-wrap:wrap;margin:12px 0 18px}
-.en{font-size:13.5px;color:var(--ink-dim);border-left:2px solid var(--line);padding-left:14px;margin-top:14px}
-@media (max-width:640px){.hero{padding:60px 0 48px}section{padding:48px 0}}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; background: var(--bg); }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  line-height: 1.68;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+a { color: var(--cyan); text-decoration: none; transition: color .18s ease, border-color .18s ease, background .18s ease; }
+a:hover { color: #5ef2e4; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+code, pre { font-family: var(--mono); }
+
+.wrap { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+
+/* Header */
+header.site {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(5, 13, 24, 0.84);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+header.site .wrap {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: 66px;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  font-weight: 760;
+  font-size: 19px;
+  letter-spacing: -0.02em;
+  flex-shrink: 0;
+}
+.brand:hover { color: var(--ink); }
+.brand svg { width: 28px; height: 28px; color: var(--cyan); flex-shrink: 0; }
+.brand b { color: var(--cyan); font-weight: 760; }
+.version-chip {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-dim);
+  background: rgba(31, 182, 255, 0.08);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px 8px;
+  margin-left: 2px;
+}
+nav.primary-nav {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-left: 16px;
+}
+nav.primary-nav a {
+  color: var(--ink-dim);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+nav.primary-nav a:hover { color: var(--ink); }
+.header-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 11px 22px;
+  border-radius: 9px;
+  font-size: 14.5px;
+  font-weight: 620;
+  border: 1px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform .15s ease, filter .15s ease, border-color .18s ease, background .18s ease, color .18s ease;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn.sm { padding: 7px 14px; font-size: 13px; border-radius: 8px; }
+.btn.primary {
+  background: linear-gradient(135deg, #00e0cf 0%, #1fb6ff 100%);
+  color: #031521;
+  box-shadow: 0 8px 24px rgba(0, 216, 200, 0.22);
+}
+.btn.primary:hover { filter: brightness(1.06); color: #031521; }
+.btn.secondary {
+  background: rgba(15, 34, 58, 0.8);
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+.btn.secondary:hover { border-color: var(--cyan); color: var(--cyan); background: rgba(15, 34, 58, 1); }
+.btn.ghost {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--ink-dim);
+}
+.btn.ghost:hover { border-color: var(--line-strong); color: var(--ink); }
+.menu-toggle {
+  display: none;
+  margin-left: auto;
+  width: 38px;
+  height: 38px;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+/* Hero */
+.hero {
+  position: relative;
+  padding: 72px 0 64px;
+  border-bottom: 1px solid var(--line);
+  background:
+    radial-gradient(ellipse 68% 58% at 14% 0%, rgba(0, 216, 200, 0.12), transparent 65%),
+    radial-gradient(ellipse 56% 52% at 88% 12%, rgba(31, 182, 255, 0.11), transparent 68%),
+    linear-gradient(180deg, #050d18 0%, #071426 100%);
+  overflow: hidden;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(118, 178, 224, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(118, 178, 224, 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 25%, #000 20%, transparent 80%);
+  pointer-events: none;
+}
+.hero-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.96fr);
+  gap: 44px;
+  align-items: center;
+}
+.eyebrow-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 216, 200, 0.35);
+  background: rgba(0, 216, 200, 0.07);
+  color: #6df3e6;
+  font-size: 12.5px;
+  font-weight: 560;
+  margin-bottom: 22px;
+}
+.eyebrow-pill .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 10px var(--green);
+}
+.hero h1 {
+  font-size: clamp(32px, 4.4vw, 50px);
+  line-height: 1.18;
+  font-weight: 780;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+.hero h1 .accent {
+  background: linear-gradient(120deg, #00e4d2 0%, #37c2ff 60%, #7de2ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hero-desc {
+  margin-top: 20px;
+  color: var(--ink-dim);
+  font-size: 16px;
+  line-height: 1.75;
+  max-width: 580px;
+}
+.hero-principle {
+  margin-top: 16px;
+  padding: 12px 15px;
+  border-left: 3px solid var(--cyan);
+  background: rgba(10, 25, 44, 0.72);
+  border-radius: 0 8px 8px 0;
+  font-size: 14px;
+  color: var(--ink-dim);
+  max-width: 580px;
+}
+.hero-principle strong { color: var(--ink); }
+.hero-cta {
+  margin-top: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.tech-strip {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tech-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(10, 25, 44, 0.85);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--ink-dim);
+}
+.tech-chip b { color: var(--ink); font-weight: 600; font-family: var(--mono); font-size: 11.5px; }
+
+/* Hero Console Card */
+.console-card {
+  border-radius: 14px;
+  border: 1px solid var(--line-strong);
+  background: linear-gradient(180deg, rgba(10, 25, 44, 0.96) 0%, rgba(6, 16, 29, 0.98) 100%);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+.console-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background: rgba(15, 34, 58, 0.78);
+  border-bottom: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--ink-dim);
+}
+.console-dots { display: flex; gap: 6px; align-items: center; }
+.console-dots i { width: 9px; height: 9px; border-radius: 50%; display: block; background: rgba(154, 179, 202, 0.3); }
+.console-dots i:nth-child(1) { background: #ff5f56; }
+.console-dots i:nth-child(2) { background: #ffbd2e; }
+.console-dots i:nth-child(3) { background: #27c93f; }
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 650;
+}
+.status-badge.ok { color: var(--green); background: var(--green-bg); border: 1px solid rgba(53, 208, 127, 0.35); }
+.status-badge.amber { color: var(--amber); background: var(--amber-bg); border: 1px solid var(--amber-line); }
+.status-badge.cyan { color: var(--cyan); background: rgba(0, 216, 200, 0.1); border: 1px solid rgba(0, 216, 200, 0.32); }
+
+.console-body { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.plane-box {
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  padding: 14px;
+  background: rgba(8, 20, 36, 0.72);
+}
+.plane-box.deterministic {
+  border-color: rgba(0, 216, 200, 0.36);
+  background: linear-gradient(135deg, rgba(0, 216, 200, 0.06), rgba(8, 20, 36, 0.92));
+}
+.plane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.plane-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.plane-tag {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--ink-muted);
+}
+.plane-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.plane-pills span {
+  font-size: 12px;
+  color: var(--ink-dim);
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: rgba(15, 34, 58, 0.9);
+  border: 1px solid var(--line);
+}
+.plane-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--amber);
+}
+.plane-divider::before, .plane-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--amber-line), transparent);
+}
+.kernel-rows {
+  display: grid;
+  gap: 8px;
+}
+.kernel-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: rgba(5, 13, 24, 0.72);
+  border: 1px solid rgba(118, 178, 224, 0.12);
+  font-size: 12.5px;
+}
+.kernel-row span { color: var(--ink-dim); }
+.kernel-row code {
+  font-size: 12px;
+  color: var(--cyan);
+  font-weight: 600;
+  text-align: right;
+}
+.kernel-row.gate code { color: var(--amber); }
+.kernel-row.verified code { color: var(--green); }
+.console-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+  border-top: 1px solid var(--line);
+  background: rgba(8, 20, 36, 0.9);
+  font-size: 12.5px;
+}
+.console-foot a { font-weight: 600; }
+
+/* Sections */
+section { padding: 76px 0; border-bottom: 1px solid var(--line); }
+section.alt { background: rgba(8, 20, 36, 0.56); }
+.sec-head { max-width: 760px; margin-bottom: 36px; }
+.sec-kicker {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  margin-bottom: 10px;
+}
+.sec-head h2 {
+  font-size: clamp(24px, 3vw, 33px);
+  line-height: 1.26;
+  font-weight: 740;
+  letter-spacing: -0.02em;
+  margin-bottom: 12px;
+}
+.sec-head p { color: var(--ink-dim); font-size: 15.5px; }
+
+/* Grids & Cards */
+.grid { display: grid; gap: 18px; }
+.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 22px;
+  transition: border-color .2s ease, transform .2s ease, background .2s ease;
+}
+.card:hover { border-color: var(--line-strong); background: #0c1d33; }
+.card h3 { font-size: 16.5px; font-weight: 680; color: var(--ink); margin-bottom: 8px; }
+.card p { font-size: 14px; color: var(--ink-dim); line-height: 1.7; }
+.card .subtag {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--blue);
+  margin-bottom: 10px;
+  letter-spacing: 0.03em;
+}
+
+/* Problem -> Answer strip */
+.pain-card { display: flex; flex-direction: column; gap: 10px; }
+.pain-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: rgba(31, 182, 255, 0.1);
+  border: 1px solid rgba(31, 182, 255, 0.28);
+  color: var(--blue);
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 14px;
+}
+.pain-answer {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+  font-size: 13px;
+  color: #79e8dc;
+}
+
+/* Four Guardrails */
+.guardrail-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+.guardrail {
+  padding: 18px;
+  border-radius: var(--radius);
+  background: linear-gradient(160deg, rgba(15, 34, 58, 0.9), rgba(9, 23, 39, 0.95));
+  border: 1px solid rgba(0, 216, 200, 0.24);
+}
+.guardrail .g-num {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--cyan);
+  margin-bottom: 6px;
+  display: block;
+}
+.guardrail h3 { font-size: 16px; margin-bottom: 6px; color: var(--ink); }
+.guardrail p { font-size: 13px; color: var(--ink-dim); line-height: 1.6; }
+
+/* Integrity Callout */
+.callout-bar {
+  margin-top: 20px;
+  padding: 16px 20px;
+  border-radius: var(--radius);
+  border: 1px solid rgba(31, 182, 255, 0.28);
+  background: rgba(11, 29, 50, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  color: var(--ink-dim);
+}
+.callout-bar strong { color: var(--ink); }
+
+/* Pipeline */
+.pipeline-box {
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: 24px;
+}
+.pipeline-track {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.p-node {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--ink);
+  font-weight: 540;
+}
+.p-node small { color: var(--ink-muted); font-family: var(--mono); font-size: 11px; }
+.p-node.gate {
+  background: var(--amber-bg);
+  border-color: var(--amber-line);
+  color: var(--amber);
+  font-weight: 700;
+}
+.p-node.verify {
+  background: var(--green-bg);
+  border-color: rgba(53, 208, 127, 0.38);
+  color: var(--green);
+}
+.p-arrow { color: var(--ink-muted); font-size: 13px; }
+.recovery-branch {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px dashed var(--amber-line);
+  background: rgba(255, 148, 66, 0.05);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--ink-dim);
+}
+.recovery-branch strong { color: var(--amber); }
+
+/* Replay Showcase Cards */
+.sandbox-grid { margin-top: 26px; }
+.sandbox-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  position: relative;
+  border-top: 2px solid var(--cyan);
+}
+.sandbox-card.blue { border-top-color: var(--blue); }
+.sandbox-card.amber { border-top-color: var(--amber); }
+.sandbox-card.green { border-top-color: var(--green); }
+.sandbox-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sandbox-id { font-family: var(--mono); font-size: 12px; color: var(--ink-muted); }
+.sandbox-actions {
+  margin-top: auto;
+  padding-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+/* Architecture Figure */
+.arch-frame {
+  border-radius: 14px;
+  border: 1px solid var(--line-strong);
+  background: #f5f9fd;
+  padding: 14px;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+.arch-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  cursor: zoom-in;
+}
+.arch-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 4px 2px;
+  color: #465c72;
+  font-size: 13px;
+}
+.arch-pillars { margin-top: 22px; }
+
+/* Tables */
+.table-box {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow-x: auto;
+  margin-top: 18px;
+}
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 600px; }
+th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { background: var(--surface-2); color: var(--ink); font-weight: 640; font-size: 13px; white-space: nowrap; }
+td { color: var(--ink-dim); }
+td strong { color: var(--ink); font-weight: 600; }
+.pill {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 620;
+  white-space: nowrap;
+}
+.pill.live { color: var(--green); background: var(--green-bg); border: 1px solid rgba(53, 208, 127, 0.32); }
+.pill.pub { color: var(--blue); background: rgba(31, 182, 255, 0.12); border: 1px solid rgba(31, 182, 255, 0.32); }
+.pill.synth { color: var(--amber); background: var(--amber-bg); border: 1px solid var(--amber-line); }
+.pill.sys { color: var(--cyan); background: rgba(0, 216, 200, 0.1); border: 1px solid rgba(0, 216, 200, 0.3); }
+
+/* Metrics */
+.kpi-card .kpi-val {
+  font-family: var(--mono);
+  font-size: 32px;
+  font-weight: 760;
+  line-height: 1.15;
+  color: var(--cyan);
+  margin-bottom: 8px;
+  letter-spacing: -0.02em;
+}
+.kpi-card .kpi-val small {
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-dim);
+  margin-left: 4px;
+}
+
+/* Quickstart Tabs */
+.code-shell {
+  border-radius: var(--radius);
+  border: 1px solid var(--line-strong);
+  background: #060f1c;
+  overflow: hidden;
+}
+.code-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.code-tab {
+  padding: 6px 12px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-dim);
+  font-size: 13px;
+  font-weight: 560;
+  cursor: pointer;
+}
+.code-tab:hover { color: var(--ink); background: rgba(118, 178, 224, 0.08); }
+.code-tab.active {
+  color: var(--cyan);
+  background: rgba(0, 216, 200, 0.1);
+  border-color: rgba(0, 216, 200, 0.32);
+}
+.copy-btn {
+  margin-left: auto;
+  padding: 5px 11px;
+  border-radius: 7px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  color: var(--ink-dim);
+  font-size: 12px;
+  cursor: pointer;
+}
+.copy-btn:hover { color: var(--ink); border-color: var(--cyan); }
+.code-panel { display: none; }
+.code-panel.active { display: block; }
+.code-panel pre {
+  padding: 20px;
+  overflow-x: auto;
+  font-size: 13px;
+  line-height: 1.72;
+  color: #cfe8f8;
+}
+.code-panel .cm { color: #6c8aa3; }
+
+/* Resource cards */
+.resource-list { list-style: none; display: grid; gap: 9px; margin-top: 12px; }
+.resource-list a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: rgba(5, 13, 24, 0.55);
+  border: 1px solid transparent;
+  font-size: 13.5px;
+  color: var(--ink-dim);
+}
+.resource-list a:hover {
+  border-color: var(--line-strong);
+  color: var(--cyan);
+  background: rgba(15, 34, 58, 0.8);
+}
+
+/* CTA Banner */
+.cta-banner {
+  margin-top: 40px;
+  padding: 32px;
+  border-radius: 16px;
+  border: 1px solid rgba(0, 216, 200, 0.32);
+  background:
+    radial-gradient(ellipse 60% 120% at 95% 50%, rgba(31, 182, 255, 0.16), transparent 70%),
+    linear-gradient(135deg, #091d34 0%, #071426 100%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.cta-banner h3 { font-size: 22px; font-weight: 720; margin-bottom: 6px; }
+.cta-banner p { color: var(--ink-dim); font-size: 14.5px; max-width: 600px; }
+
+/* Footer */
+footer.site-footer {
+  padding: 44px 0 56px;
+  background: #040a13;
+  color: var(--ink-muted);
+  font-size: 13.5px;
+}
+.footer-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 28px;
+  flex-wrap: wrap;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--line);
+}
+.footer-brand p { margin-top: 10px; max-width: 440px; color: var(--ink-muted); font-size: 13.5px; }
+.footer-links { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; }
+.footer-links a { color: var(--ink-dim); font-size: 13.5px; }
+.footer-links a:hover { color: var(--cyan); }
+.footer-bottom {
+  padding-top: 20px;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+
+/* Lightbox */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(3, 8, 16, 0.88);
+  backdrop-filter: blur(6px);
+}
+.lightbox.open { display: flex; }
+.lightbox img {
+  max-width: min(1400px, 96vw);
+  max-height: 90vh;
+  border-radius: 10px;
+  background: #f5f9fd;
+  padding: 8px;
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.7);
+}
+.lightbox-close {
+  position: fixed;
+  top: 18px;
+  right: 22px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.mobile-only { display: none; }
+
+@media (max-width: 980px) {
+  .hero-grid { grid-template-columns: 1fr; gap: 32px; }
+  .g4, .guardrail-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .g3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  nav.primary-nav {
+    display: none;
+    position: absolute;
+    top: 66px;
+    left: 0;
+    right: 0;
+    margin: 0;
+    padding: 16px 24px 20px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    background: rgba(5, 13, 24, 0.97);
+    border-bottom: 1px solid var(--line);
+  }
+  nav.primary-nav.open { display: flex; }
+  nav.primary-nav .mobile-only { display: inline-flex; }
+  .header-actions { display: none; }
+  .menu-toggle { display: inline-flex; }
+}
+@media (max-width: 640px) {
+  .wrap { padding: 0 16px; }
+  .hero { padding: 48px 0 44px; }
+  section { padding: 52px 0; }
+  .g2, .g3, .g4, .guardrail-strip { grid-template-columns: 1fr; }
+  .cta-banner { padding: 24px 20px; }
+  .console-foot { flex-direction: column; align-items: flex-start; }
+  .copy-btn { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .btn:hover { transform: none; }
+}
 </style>
 </head>
 <body>
+
 <header class="site">
   <div class="wrap">
-    <div class="logo">Rev<b>Guard</b></div>
-    <nav>
-      <a href="#problem">问题</a><a href="#cases">案例</a><a href="#innovation">创新</a>
-      <a href="#agents">多 Agent</a><a href="#architecture">架构</a><a href="#systems">真实系统</a><a href="#results">成果</a>
-      <a href="#reuse">复用</a><a href="replay.html">Demo演示</a><a href="#materials">材料</a>
+    <a class="brand" href="./" aria-label="RevGuard 首页">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+        <path d="M216,56v56c0,96-88,120-88,120S40,208,40,112V56a8,8,0,0,1,8-8H208A8,8,0,0,1,216,56Z" opacity="0.2"></path>
+        <path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"></path>
+      </svg>
+      <span>Rev<b>Guard</b></span>
+      <span class="version-chip">v0.6.0</span>
+    </a>
+
+    <nav class="primary-nav" id="primary-nav" aria-label="主导航">
+      <a href="#capabilities">核心机制</a>
+      <a href="#workflow">工作流与演示</a>
+      <a href="#architecture">参考架构</a>
+      <a href="#scenarios">集成与迁移</a>
+      <a href="#verification">工程验证</a>
+      <a href="#quickstart">快速开始</a>
+      <a class="mobile-only" href="replay.html" style="color:var(--cyan);font-weight:650">进入交互演示 →</a>
+      <a class="mobile-only" href="https://github.com/ld0574/revguard">GitHub 仓库</a>
     </nav>
+
+    <div class="header-actions">
+      <a class="btn ghost sm" href="https://github.com/ld0574/revguard">GitHub</a>
+      <a class="btn primary sm" href="replay.html">进入交互演示</a>
+    </div>
+
+    <button class="menu-toggle" id="menu-toggle" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="primary-nav">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round"/>
+      </svg>
+    </button>
   </div>
 </header>
 
-<div class="hero">
-  <div class="wrap">
-    <span class="tag">GOAI 开源大赛 · Agent Infra 赛道 · 决赛项目</span>
-    <h1>Agent 可以调查、解释和协作；<br>任何资金效果都必须经过<span>确定性计算、真人授权、受控执行、独立复核</span>，并能在错误或结果未知时安全恢复。</h1>
-    <p class="sub">RevGuard 是面向企业渠道佣金等高风险资金业务的多 Agent 治理控制面：确定性金额内核、审批参数承诺、执行引用监视器、真人审批门禁、Executor / Verifier 分离、写结果未知后的权威查询与恢复，全部证据链可审计、可复算、可复现。</p>
-    <p class="sub">架构原则一句话：<b>确定性控制面与 LLM 语义面强制切分</b>——金额、政策版本、权限与状态迁移全部由确定性代码决定，模型只负责理解、检索、解释与协作。</p>
-    <div class="badges">
-      <span class="badge">版本 <b>v0.6.0</b></span>
-      <span class="badge">许可 <b>Apache-2.0</b></span>
-      <span class="badge">编排 <b>AgentTeams / Matrix</b></span>
-      <span class="badge">内核 <b>Deterministic Money Kernel</b></span>
-      <span class="badge">ERP <b>ERPNext v16 真实接入</b></span>
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow-pill">
+        <span class="dot" aria-hidden="true"></span>
+        <span>开源多 Agent 资金治理控制面 · Apache-2.0</span>
+      </div>
+      <h1>让多 Agent 安全参与<br><span class="accent">高风险资金业务</span></h1>
+      <p class="hero-desc">
+        RevGuard 将渠道佣金结算、对账争议处理等高风险资金流程构建为可验证的治理控制面：把跨系统取证、政策排查、确定性复算、真人审批、受控执行、独立复核与异常恢复串成完整审计闭环。
+      </p>
+      <div class="hero-principle">
+        <strong>核心架构原则：确定性控制面与 LLM 语义面强制切分</strong>——金额计算、政策版本、权限裁决与状态迁移全部由确定性代码决定；语言模型只负责理解、检索、解释与多 Agent 协作。
+      </div>
+      <div class="hero-cta">
+        <a class="btn primary" href="replay.html">进入交互式演示 →</a>
+        <a class="btn secondary" href="#quickstart">快速部署</a>
+        <a class="btn ghost" href="https://github.com/ld0574/revguard">查看源码</a>
+      </div>
+      <div class="tech-strip" aria-label="核心技术栈">
+        <span class="tech-chip">内核 <b>Decimal Money Kernel</b></span>
+        <span class="tech-chip">协同 <b>AgentTeams / Matrix</b></span>
+        <span class="tech-chip">网关 <b>Higress MCP</b></span>
+        <span class="tech-chip">ERP <b>ERPNext v16</b></span>
+        <span class="tech-chip">底座 <b>PolarDB HA</b></span>
+      </div>
     </div>
-    <div class="cta">
-      <a class="btn primary" href="replay.html">查看Demo演示</a>
-      <a class="btn ghost" href="https://github.com/ld0574/revguard#readme">快速部署</a>
-      <a class="btn ghost" href="https://github.com/ld0574/revguard">GitHub 仓库</a>
-      <a class="btn ghost" href="https://github.com/ld0574/revguard/releases/tag/v0.6.0">v0.6.0 Release 与证据包</a>
-    </div>
+
+    <aside class="console-card" aria-label="RevGuard 控制面结构示意">
+      <div class="console-top">
+        <div class="console-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+        <span>CONTROL PLANE · CASE-2026-0008</span>
+        <span class="status-badge ok">CLOSED · PASSED</span>
+      </div>
+      <div class="console-body">
+        <div class="plane-box">
+          <div class="plane-head">
+            <span class="plane-title">LLM 语义协作面</span>
+            <span class="plane-tag">READ-ONLY · STAGETASK BOUND</span>
+          </div>
+          <div class="plane-pills">
+            <span>跨系统只读取证</span>
+            <span>政策版本排查</span>
+            <span>差异根因解释</span>
+            <span>Matrix 阶段交接</span>
+          </div>
+        </div>
+
+        <div class="plane-divider">强制权限隔离 · 参数 SHA-256 承诺</div>
+
+        <div class="plane-box deterministic">
+          <div class="plane-head">
+            <span class="plane-title">确定性资金控制面</span>
+            <span class="plane-tag">ZERO LLM MATH · FAIL-CLOSED</span>
+          </div>
+          <div class="kernel-rows">
+            <div class="kernel-row">
+              <span>确定性复算内核</span>
+              <code>32,400.00 KES (Decimal)</code>
+            </div>
+            <div class="kernel-row gate">
+              <span>真人审批门禁 (L2)</span>
+              <code>Matrix 带外验证 · 120s 证明</code>
+            </div>
+            <div class="kernel-row">
+              <span>受限执行能力令牌</span>
+              <code>限额 · 短时 · 一次性 · 幂等</code>
+            </div>
+            <div class="kernel-row verified">
+              <span>独立 Verifier 复核</span>
+              <code>差额 0.00 KES · SHA-256 审计链</code>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="console-foot">
+        <a href="replay.html?case=CASE-2026-0008">打开驾驶舱逐步回放 →</a>
+        <a href="replay.html?tab=observability" style="color:var(--ink-dim)">可观测大屏</a>
+      </div>
+    </aside>
   </div>
-</div>
+</section>
 
 <section id="problem">
   <div class="wrap">
-    <h2><em>01 · 业务问题</em>渠道佣金的时点错付，是真实的资金损失</h2>
-    <p class="lead">渠道等级在合同期内升级、政策版本跨季切换、回款与订单时点交错——人工核对慢、口径不一致，多付收不回、少付引纠纷，而事后冲销一旦写错账，代价成倍放大。</p>
+    <div class="sec-head">
+      <span class="sec-kicker">Why RevGuard</span>
+      <h2>为什么资金业务不能只靠 Prompt 约束 Agent</h2>
+      <p>在渠道佣金、理赔复核与结算对账场景中，规则随时间演化、数据散落多系统，一次算错或重复写入就会带来直接资金损失与审计事故。</p>
+    </div>
     <div class="grid g3">
-      <div class="card"><h3>政策时点冲突</h3><p>代理商等级以订单创建时点还是回款时点为准？政策版本按哪个时间生效？口径不清即错付。</p></div>
-      <div class="card"><h3>错付 / 漏付</h3><p>ERP 内观察佣金与政策应得佣金不一致时，缺少可复算、可审计的自动对账与调整机制。</p></div>
-      <div class="card"><h3>失败的代价</h3><p>写错账不能"再试一次"：重复提交、盲目重试、伪装成功都会扩大资金风险，必须可控恢复。</p></div>
+      <article class="card pain-card">
+        <div class="pain-icon">01</div>
+        <h3>政策时点与等级冲突</h3>
+        <p>渠道等级在合同期内升级、季度政策跨期切换、订单与回款日期交错，人工核对耗时长且口径易漂移。</p>
+        <div class="pain-answer">→ 严格日期解析 + 政策 Time Travel，按业务时点锁定唯一生效版本。</div>
+      </article>
+      <article class="card pain-card">
+        <div class="pain-icon">02</div>
+        <h3>模型幻觉与越权写入</h3>
+        <p>大语言模型无法保证财务精度，提示词注入或上下文漂移可能导致参数篡改、绕过审批或超额记账。</p>
+        <div class="pain-answer">→ Decimal 确定性引擎 + 参数承诺 + 服务端 Principal 与一次性能力令牌。</div>
+      </article>
+      <article class="card pain-card">
+        <div class="pain-icon">03</div>
+        <h3>写错账与未知结果风险</h3>
+        <p>账务超时、部分提交或写后偏差绝不能“直接重试”，盲目重试与自证成功会成倍放大资金敞口。</p>
+        <div class="pain-answer">→ 执行/验证分离 + 冻结重试 + 按原操作 ID 权威对账与关联反向冲销。</div>
+      </article>
     </div>
   </div>
 </section>
 
-<section id="cases">
+<section id="capabilities" class="alt">
   <div class="wrap">
-    <h2><em>02 · 两个完整案例</em>正常闭环 + 错误恢复，各自独立运行</h2>
-    <p class="lead">两个案件使用不同订单（EZ202608001 / EZ202608008）、不同任务、不同审批与 Trace，不共享任何运行记录。</p>
-    <div class="grid g2">
-      <div class="card case">
-        <h3>CASE-2026-0001 · 正常闭环（EZ202608001）</h3>
-        <p>从 ERPNext 真实取证 → 按订单时点匹配政策版本 → Decimal 确定性复算佣金 32,400.00 KES → 真人批准 → 范围受限的能力令牌执行 → 独立复核 → 终态 <b>CLOSED / PASSED</b>。</p>
-        <p style="margin-top:12px"><a href="replay.html?case=CASE-2026-0001">回放这条运行记录 →</a></p>
+    <div class="sec-head">
+      <span class="sec-kicker">Core Architecture</span>
+      <h2>四重不可绕过边界与六大核心机制</h2>
+      <p>风险分级定义“每类异常最多允许推进到哪一步”，服务端硬约束确保任何 Agent 或调用方都无法绕过这一步。</p>
+    </div>
+
+    <div class="guardrail-strip" aria-label="四重服务端安全边界">
+      <div class="guardrail">
+        <span class="g-num">BOUNDARY 01</span>
+        <h3>任务不漂移</h3>
+        <p>显式状态迁移白名单、case version 快照与 StageTask 强绑定，错状态、旧任务或改输入直接拒绝。</p>
       </div>
-      <div class="card case rollback">
-        <h3>CASE-2026-0008 · 错误恢复（EZ202608008）</h3>
-        <p>受控写入发生 1 KES 偏差 → 独立验证失败 → 系统禁止盲目重试，冻结通道并查询权威账务 → 按原操作 ID 创建关联反向冲销 → 恢复后净影响归零 → 终态 <b>ROLLED_BACK / PASSED</b>。</p>
-        <p style="margin-top:12px"><a href="replay.html?case=CASE-2026-0008">回放这条运行记录 →</a></p>
+      <div class="guardrail">
+        <span class="g-num">BOUNDARY 02</span>
+        <h3>审批不自签</h3>
+        <p>带外 Matrix 真人身份认证与 120 秒单案绑定证明，拒绝静态审批 Key；L3 高风险禁止自动执行。</p>
+      </div>
+      <div class="guardrail">
+        <span class="g-num">BOUNDARY 03</span>
+        <h3>额度不外溢</h3>
+        <p>案件、币种、总额与逐组件额度全量锁定，配合幂等键防双写，冲销令牌严格一次性消费。</p>
+      </div>
+      <div class="guardrail">
+        <span class="g-num">BOUNDARY 04</span>
+        <h3>权限不升级</h3>
+        <p>Bearer 凭据映射服务端 Principal，拒绝自报 actor/scope；Skill 最小授权且响应与 Trace 自动脱敏。</p>
       </div>
     </div>
-  </div>
-</section>
 
-<section id="innovation">
-  <div class="wrap">
-    <h2><em>03 · 核心创新</em>六件事，构成资金安全的下限</h2>
-    <div class="grid g2">
-      <div class="card"><h3>① 确定性金额内核</h3><p>金额、政策选择、状态迁移全部由确定性代码（Decimal + 显式状态机）决定，模型只负责调查与解释，不碰数字。</p></div>
-      <div class="card"><h3>② 审批 = 参数承诺</h3><p>批准时对规范化参数求 SHA-256，摘要同时落审批单与能力令牌；执行前重新计算并三方比对，金额或组件额度被改动即拒绝写入。</p></div>
-      <div class="card"><h3>③ 执行引用监视器</h3><p>没有实际读取过订单、合同与佣金台账，就不允许执行；资金分录携带事实引用与折叠锚点，第三方可用同一份回执复核依据。</p></div>
-      <div class="card"><h3>④ 真人门禁 + 能力令牌</h3><p>L2 级调整必须真人批准，身份绑定 Matrix 用户与事件；执行使用范围受限、短时、一次性的能力令牌，超范围即拒绝。</p></div>
-      <div class="card"><h3>⑤ 执行 / 验证分离</h3><p>Executor 写入后由独立 Verifier 重新查询权威账务核对，读取偏差与真实错记分别处置，不允许自证成功。</p></div>
-      <div class="card"><h3>⑥ 未知结果恢复</h3><p>写入结果未知时冻结自动重试、按原操作 ID 查询权威状态，已提交补齐结果、未提交在隔离旧执行者后继续，绝不新建伪装成功的运行。</p></div>
+    <div class="grid g3">
+      <article class="card">
+        <span class="subtag">Deterministic Money Kernel</span>
+        <h3>确定性金额内核</h3>
+        <p>全部金额分摊、规则计算与状态迁移由 Decimal 确定性代码与显式状态机执行，模型不直接参与数值运算，确保任意时刻可复算、结果一致。</p>
+      </article>
+      <article class="card">
+        <span class="subtag">Approval Commitment</span>
+        <h3>审批即参数承诺</h3>
+        <p>真人批准时对规范化参数计算 SHA-256 摘要，同时落入审批单与能力令牌；执行前重新计算并三方比对，金额或组件额度被改动即拒绝写入。</p>
+      </article>
+      <article class="card">
+        <span class="subtag">Execution Reference Monitor</span>
+        <h3>执行引用监视器</h3>
+        <p>未实际读取订单、合同与佣金台账直接触发 <code>EVIDENCE_GAP</code> 并阻断执行；资金分录携带事实引用与折叠锚点，支持第三方独立核验依据。</p>
+      </article>
+      <article class="card">
+        <span class="subtag">Human-in-the-Loop &amp; Capability Token</span>
+        <h3>真人门禁与能力令牌</h3>
+        <p>按 L0 只读、L1 草稿、L2 人审后写入、L3 仅给方案四级路由；L2 执行凭范围受限、短时效、一次性签名能力令牌放行，超范围自动拦截。</p>
+      </article>
+      <article class="card">
+        <span class="subtag">Executor / Verifier Separation</span>
+        <h3>执行与验证物理分离</h3>
+        <p>Executor 完成受控写入后，由独立 Verifier 主体重新查询权威账务比对结果；读取偏差与真实错记分流处置，杜绝执行者自证成功。</p>
+      </article>
+      <article class="card">
+        <span class="subtag">Unknown-Outcome Recovery</span>
+        <h3>未知结果安全恢复</h3>
+        <p>写入结果未知时立即冻结自动重试，隔离旧执行者，按原操作 ID 查询权威账务状态——已提交补齐结果，未提交安全接续，错记则关联冲销。</p>
+      </article>
+    </div>
+
+    <div class="callout-bar">
+      <div>
+        <strong>Skill 三级完整性校验：</strong>16 个版本化 Skill 均携带 <code>manifest / instruction / callable</code> 三级 SHA-256 摘要基线；API 与 MCP 启动期 fail-closed 校验，每次调用写入 <code>SKILL_INVOKED</code> 审计事件。
+      </div>
+      <a href="https://github.com/ld0574/revguard/blob/main/docs/skill-integrity.md">查看完整性规范 →</a>
     </div>
   </div>
 </section>
 
-<section id="agents">
+<section id="workflow">
   <div class="wrap">
-    <h2><em>04 · 多 Agent 协作</em>真实 AgentTeams 任务交接，人在环上</h2>
-    <p class="lead">10 个职能 Agent 在 AgentTeams（Matrix 房间）中按阶段交接任务，每步携带上一步任务 ID、证据摘要、产物哈希与案件版本；资金效果经过真人审批门禁后继续执行。</p>
-    <div class="flow">
-      <span class="step">Intake</span><span class="arrow">→</span>
-      <span class="step">Evidence</span><span class="arrow">→</span>
-      <span class="step">Policy</span><span class="arrow">→</span>
-      <span class="step">Calculation</span><span class="arrow">→</span>
-      <span class="step">Root Cause</span><span class="arrow">→</span>
-      <span class="step">Risk</span><span class="arrow">→</span>
-      <span class="gate">真人批准</span><span class="arrow">→</span>
-      <span class="step">Executor</span><span class="arrow">→</span>
-      <span class="step">Verifier</span><span class="arrow">→</span>
-      <span class="step">审计归档</span>
+    <div class="sec-head">
+      <span class="sec-kicker">Workflow &amp; Interactive Sandbox</span>
+      <h2>多 Agent 协同流水线与在线交互演示</h2>
+      <p>Leader 与 9 类职能 Agent 在 AgentTeams（Matrix）中按阶段交接 StageTask，通过 Higress MCP 网关隔离各自可见的 Skill；任何写账动作必须穿越真人审批与独立复核。</p>
     </div>
-    <p class="lead" style="margin-top:18px">模型调用受预算约束（每阶段最大调用次数、Token 上限、超时与终态清理），金额与权限由确定性代码决定。</p>
+
+    <div class="pipeline-box">
+      <div class="pipeline-track" aria-label="治理流水线阶段">
+        <span class="p-node">Intake <small>受理</small></span><span class="p-arrow">→</span>
+        <span class="p-node">Evidence <small>取证</small></span><span class="p-arrow">→</span>
+        <span class="p-node">Policy <small>政策</small></span><span class="p-arrow">→</span>
+        <span class="p-node">Calculation <small>复算</small></span><span class="p-arrow">→</span>
+        <span class="p-node">Root Cause <small>根因</small></span><span class="p-arrow">→</span>
+        <span class="p-node">Risk <small>分级</small></span><span class="p-arrow">→</span>
+        <span class="p-node gate">真人审批门禁</span><span class="p-arrow">→</span>
+        <span class="p-node">Executor <small>受控执行</small></span><span class="p-arrow">→</span>
+        <span class="p-node verify">Verifier <small>独立复核</small></span><span class="p-arrow">→</span>
+        <span class="p-node">审计归档</span>
+      </div>
+      <div class="recovery-branch">
+        <strong>异常与故障恢复分支：</strong>
+        <span>写后核对不匹配或结果未知 → 禁止盲目重试并冻结通道 → 隔离旧 Worker → 按原操作 ID 查询权威账务 → 关联反向冲销并再次复核（<code>ROLLED_BACK / PASSED</code>）</span>
+      </div>
+    </div>
+
+    <div class="grid g2 sandbox-grid">
+      <article class="card sandbox-card">
+        <div class="sandbox-meta">
+          <span class="sandbox-id">CASE-2026-0008 · EZ202608008</span>
+          <span class="status-badge ok">CLOSED · PASSED</span>
+        </div>
+        <h3>完整 AgentTeams 多智能体协同回放</h3>
+        <p>基于真实 AgentTeams / Matrix 运行栈导出的完整脱敏快照：包含 16 项持久化任务输入/输出、Token 与耗时、8 条 ERPNext/台账强证据、模拟真人审批弹窗与浏览器本地 SHA-256 证据包导出。</p>
+        <div class="sandbox-actions">
+          <a href="replay.html?case=CASE-2026-0008">进入驾驶舱回放 →</a>
+          <a href="replay.html?case=CASE-2026-0008&amp;tab=audit" style="color:var(--ink-dim)">查看 53 条 Trace</a>
+        </div>
+      </article>
+
+      <article class="card sandbox-card blue">
+        <div class="sandbox-meta">
+          <span class="sandbox-id">CASE-2026-0001 · EZ202608001</span>
+          <span class="status-badge ok">CLOSED · PASSED</span>
+        </div>
+        <h3>渠道佣金时点错付治理闭环</h3>
+        <p>展示从 ERPNext 只读取证、按订单业务时点匹配 <code>2026-Q3</code> 政策版本、Decimal 确定性复算 32,400.00 KES 应付佣金，到真人授权、分组件受控写入与独立复核的全链路审计。</p>
+        <div class="sandbox-actions">
+          <a href="replay.html?case=CASE-2026-0001">进入驾驶舱回放 →</a>
+          <a href="replay.html?case=CASE-2026-0001&amp;tab=permissions" style="color:var(--ink-dim)">查看权限边界</a>
+        </div>
+      </article>
+
+      <article class="card sandbox-card amber">
+        <div class="sandbox-meta">
+          <span class="sandbox-id">PUBLIC DATA BENCHMARK · 10,000 ORDERS</span>
+          <span class="status-badge cyan">三真一合成</span>
+        </div>
+        <h3>Olist 公开真实交易与费率实验</h3>
+        <p>以固定种子抽样 10,000 笔 Olist 公开真实交易并导入真实 ERPNext v16，结合 6 条官方公开费率规则与 10 类受控异常（800 个 Risk Case），完整验证高吞吐对账与只读越权拦截。</p>
+        <div class="sandbox-actions">
+          <a href="replay.html?tab=public-data">浏览实验看板 →</a>
+        </div>
+      </article>
+
+      <article class="card sandbox-card green">
+        <div class="sandbox-meta">
+          <span class="sandbox-id">OPERATIONS &amp; ROI · STATIC SNAPSHOT</span>
+          <span class="status-badge amber">只读交互视图</span>
+        </div>
+        <h3>可观测监控大屏与价值模拟器</h3>
+        <p>内嵌按生产 Grafana Provision 编排的运行与资金恢复指标快照，以及可自定义月均案件量与人工成本的价值情景模拟器，辅助评估团队引入前的治理收益与预算口径。</p>
+        <div class="sandbox-actions">
+          <a href="replay.html?tab=observability">打开可观测大屏 →</a>
+          <a href="replay.html?tab=value" style="color:var(--ink-dim)">打开价值模拟器</a>
+        </div>
+      </article>
+    </div>
   </div>
 </section>
 
-<section id="architecture">
+<section id="architecture" class="alt">
   <div class="wrap">
-    <h2><em>05 · 生产架构</em>模块关联与可观测闭环</h2>
-    <p class="lead">企业内网生产环境中的数据源、Leader、九类 Agent、受控写入、PolarDB 高可用双节点和可观测组件通过明确的调用、写入、读取、验证与恢复链路连接。</p>
-    <figure class="architecture-figure">
-      <img src="assets/revguard-architecture.png" alt="RevGuard生产架构：数据源、Leader与九类Agent、PolarDB高可用双节点和可观测闭环">
-      <figcaption>写入走 PolarDB 主节点，读取 / 验证走 PolarDB 备节点；Trace、Metrics、Logs 与 Evidence Pack 由 OpenTelemetry 统一关联。</figcaption>
+    <div class="sec-head">
+      <span class="sec-kicker">Reference Architecture</span>
+      <h2>生产级系统架构与可观测闭环</h2>
+      <p>从外部数据源连接、多 Agent 协同与 MCP 网关，到 PolarDB 主备高可用底座与 OpenTelemetry 全链路观测，每一层均基于真实组件构建并保持明确边界。</p>
+    </div>
+
+    <figure class="arch-frame">
+      <img id="arch-img" src="assets/revguard-architecture.png" alt="RevGuard 生产架构图：数据源与连接器、AgentTeams/Matrix 协同层、受控写入与 PolarDB 高可用双节点、OpenTelemetry 可观测闭环">
+      <figcaption class="arch-caption">
+        <span>写入走 PolarDB 主节点，读取与独立验证走备节点（支持复制延迟检测与主库降级）；Trace、Metrics、Logs 与 Evidence Pack 由 OpenTelemetry 统一关联。</span>
+        <span style="color:#0b6d96;font-weight:600">点击架构图放大查看</span>
+      </figcaption>
     </figure>
+
+    <div class="grid g4 arch-pillars">
+      <article class="card">
+        <h3>数据源与连接器</h3>
+        <p>ERPNext v16 提供鉴权 REST 只读取证，失败即生成 <code>EVIDENCE_GAP</code> 进入人工处理，绝不静默回退合成数据。</p>
+      </article>
+      <article class="card">
+        <h3>协同与 MCP 网关</h3>
+        <p>Leader 通过 AgentTeams / Matrix 派发 9 类职能 Worker；Higress REST-to-MCP 为每个 Worker 隔离独立 Skill 视图。</p>
+      </article>
+      <article class="card">
+        <h3>受控写入与数据底座</h3>
+        <p>PolarDB 双节点同步复制 + 自动故障切换，<code>NUMERIC(18,2)</code> 精度账本与 append-only SHA-256 审计哈希链。</p>
+      </article>
+      <article class="card">
+        <h3>可观测与证据归档</h3>
+        <p>OpenTelemetry 贯通 Tempo、Prometheus、Loki、Grafana 与 Alertmanager，支持按 Case ID 一键导出可核验的 Evidence Pack。</p>
+      </article>
+    </div>
   </div>
 </section>
 
-<section id="systems">
+<section id="scenarios">
   <div class="wrap">
-    <h2><em>06 · 真实运行系统</em>每一层都是真实软件，数据来源明确分级</h2>
+    <div class="sec-head">
+      <span class="sec-kicker">Integrations &amp; Migration</span>
+      <h2>系统适配、数据边界与跨行业复用</h2>
+      <p>RevGuard 将领域无关的治理骨架与具体行业规则解耦：企业只需替换外部系统 Adapter 并配置领域规则，即可迁移至多类高风险资金与合规审批场景。</p>
+    </div>
+
     <div class="grid g2">
-      <div class="card"><h3>真实系统调用</h3><p>ERPNext v16（Token 鉴权 REST、分页、超时、错误语义）；AgentTeams / Matrix 真实任务与事件；PostgreSQL 资金写入与审计链；Higress 网关 + Prometheus / Grafana / OTel / Tempo / Loki 可观测栈。</p></div>
-      <div class="card"><h3>失败即缺口，不回退</h3><p>ERPNext 不可用时生成 Evidence Gap 并进入人工处理，<b>从不静默回退合成数据</b>——一条运行记录里不混合真假来源。</p></div>
+      <div>
+        <h3 style="font-size:17px;margin-bottom:6px">企业系统适配器状态</h3>
+        <p style="font-size:13.5px;color:var(--ink-dim)">统一 Provider Registry 与配置 Schema，外部系统通过只读/受控接口接入。</p>
+        <div class="table-box">
+          <table style="min-width:0">
+            <thead>
+              <tr><th>适配器</th><th>能力与测试覆盖</th><th>状态</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>ERPNext v16</strong></td>
+                <td>Frappe REST 只读取证，契约测试覆盖鉴权 / 超时 / 分页 / 缺字段 / 不可用</td>
+                <td><span class="pill live">已验证</span></td>
+              </tr>
+              <tr>
+                <td><strong>金蝶 / 用友 / SAP</strong></td>
+                <td>提供统一配置 Schema、对象映射清单、契约测试入口与扩展骨架</td>
+                <td><span class="pill synth">待联调</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div>
+        <h3 style="font-size:17px;margin-bottom:6px">四层证据分级（可审计数据边界）</h3>
+        <p style="font-size:13.5px;color:var(--ink-dim)">系统对每条数据严格打标，不在同一条运行记录内混淆真实与合成来源。</p>
+        <div class="table-box">
+          <table style="min-width:0">
+            <thead>
+              <tr><th>来源分级</th><th>对应内容</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><span class="pill live">LIVE_SYSTEM</span></td><td>ERPNext 单据与 REST 回执、Matrix 真人审批事件、PolarDB 账务行</td></tr>
+              <tr><td><span class="pill pub">PUBLIC_REAL</span></td><td>Olist 公开真实交易数据（10,000 笔抽样）与官方公开费率规则</td></tr>
+              <tr><td><span class="pill synth">SYNTHETIC_DOMAIN</span></td><td>渠道佣金政策、等级历史、合同与受控异常演示场景</td></tr>
+              <tr><td><span class="pill sys">SYSTEM_GENERATED</span></td><td>StageTask、执行分录、审计哈希链、W3C Trace 与恢复记录</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
-    <table>
-      <tr><th>证据分级</th><th>含义</th><th>本项目对应</th></tr>
-      <tr><td class="tag-live">LIVE_SYSTEM</td><td>真实运行系统产生的单据与回执</td><td>ERPNext 单据、API 回执、审批事件、PostgreSQL 账务</td></tr>
-      <tr><td class="tag-pub">PUBLIC_REAL</td><td>公开真实数据</td><td>Olist 巴西电商真实交易（10,000 笔抽样）</td></tr>
-      <tr><td class="tag-synth">SYNTHETIC_DOMAIN</td><td>合成业务规则</td><td>佣金政策、渠道等级、合同与案件原因</td></tr>
-      <tr><td>SYSTEM_GENERATED</td><td>系统自身产物</td><td>执行分录、审计哈希链、Trace、恢复记录</td></tr>
-    </table>
-    <div class="note"><b>数据口径：</b>主案例的 CRM、合同、财务、政策与佣金争议为合成业务数据；ERPNext 提供真实数据接口；金蝶 / 用友 / SAP 通过适配器接口接入；生产数据底座采用 PolarDB 高可用双节点。</div>
+
+    <div style="margin-top:36px">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <h3 style="font-size:18px">六行业三层迁移矩阵</h3>
+        <a href="https://github.com/ld0574/revguard/blob/main/docs/industry-migration.md" style="font-size:13.5px">查看 16 个 Skill 分层迁移文档 →</a>
+      </div>
+      <p style="font-size:14px;color:var(--ink-dim);margin-top:6px">迁移分为三层：<b>直接复用</b>治理骨架、<b>替换 Adapter</b> 对接业务系统、<b>重写领域规则</b> 适配业务口径。现有完整运行证据覆盖渠道佣金争议场景。</p>
+      <div class="table-box">
+        <table>
+          <thead>
+            <tr>
+              <th>行业 / 场景</th>
+              <th>直接复用的治理骨架</th>
+              <th>需要替换的 Adapter</th>
+              <th>需要配置的领域规则</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>渠道佣金争议</strong>（参考实现）</td>
+              <td>StageTask、参数承诺、能力令牌、幂等、Trace/Audit、执行/验证分离</td>
+              <td>CRM、合同、政策、财务接口</td>
+              <td>佣金组件、政策时点、L0–L3 风险阈值</td>
+            </tr>
+            <tr>
+              <td><strong>保险理赔复核</strong></td>
+              <td>＋证据缺口（EVIDENCE_GAP）与人工升级路由</td>
+              <td>保单、理赔、查勘、支付接口</td>
+              <td>责任范围、免赔额、赔付公式、反欺诈阈值</td>
+            </tr>
+            <tr>
+              <td><strong>供应商对账</strong></td>
+              <td>＋政策版本时间旅行与差异根因解释</td>
+              <td>采购、收货、发票、付款接口</td>
+              <td>三单匹配、税额/账期、容差规则</td>
+            </tr>
+            <tr>
+              <td><strong>电商售后退款</strong></td>
+              <td>＋一次性写能力令牌与写后自动冲销验证</td>
+              <td>订单、物流、支付、库存接口</td>
+              <td>退款资格、折损、运费与时效规则</td>
+            </tr>
+            <tr>
+              <td><strong>SaaS 计费申诉</strong></td>
+              <td>＋Decimal 确定性金额内核与可复算账本</td>
+              <td>订阅、用量、定价、账单接口</td>
+              <td>计量窗口、阶梯价格、Credit 抵扣规则</td>
+            </tr>
+            <tr>
+              <td><strong>员工费用报销</strong></td>
+              <td>＋Principal / RBAC 边界与带外真人审批链</td>
+              <td>HR、差旅、发票、支付接口</td>
+              <td>费用标准、城市等级、票据与税务规则</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
   </div>
 </section>
 
-<section id="results">
+<section id="verification" class="alt">
   <div class="wrap">
-    <h2><em>07 · 可验证成果</em>测试、评测、实验与恢复，全部可复现</h2>
+    <div class="sec-head">
+      <span class="sec-kicker">Engineering Verification</span>
+      <h2>可复现的工程验证与质量门禁</h2>
+      <p>所有测试、确定性评测、公开数据实验、安全扫描与数据库高可用故障演练均在隔离 Docker 环境中执行，并附原始命令与校验清单。</p>
+    </div>
+
     <div class="grid g3">
-      <div class="card"><div class="kpi">378<small> 项后端测试</small></div><p>Docker 隔离验证套件：295 项默认执行 + 83 项 PostgreSQL/Matrix 集成用例（带 DSN 全绿），覆盖率门禁 90%。</p></div>
-      <div class="card"><div class="kpi">105<small> 项确定性评测</small></div><p>8 个合成 Golden Case 全量回放，金额与状态基线逐项比对，双案例 GOLDEN_MATCH。</p></div>
-      <div class="card"><div class="kpi">10,000<small> 笔公开真实交易</small></div><p>Olist 实验确定性抽样（seed 202609），源档案 SHA-256 与规则哈希入清单，10 类异常 × 80 例。</p></div>
-      <div class="card"><div class="kpi">PASSED<small> 恢复验证</small></div><p>数据库故障后按原操作 ID 恢复、旧 Worker 隔离、迟到回调拒绝、净影响归零。</p></div>
-      <div class="card"><div class="kpi">SHA-256<small> 审计哈希链</small></div><p>审计事件 append-only 哈希链，部署前后案件 / 执行 / 审计快照一致性校验。</p></div>
-      <div class="card"><div class="kpi">1<small> 条命令清洁部署</small></div><p>全新 Compose 项目从零部署并运行 Golden Case，附 SBOM、依赖锁定与镜像摘要。</p></div>
+      <article class="card kpi-card">
+        <div class="kpi-val">378<small>项测试</small></div>
+        <h3>自动化测试与覆盖率门禁</h3>
+        <p>Docker 隔离验证套件包含 295 项默认测试与 83 项 PostgreSQL / Matrix 集成用例，核心包行覆盖率门禁 ≥ 90%。</p>
+      </article>
+      <article class="card kpi-card">
+        <div class="kpi-val">105/105<small>通过</small></div>
+        <h3>确定性评测与安全探针</h3>
+        <p>覆盖 8 个 Golden Case、80 项风险边界组合、8 项政策生效日边界与 9 项越权/重放安全探针，判据冻结且可证伪。</p>
+      </article>
+      <article class="card kpi-card">
+        <div class="kpi-val">10,000<small>笔交易</small></div>
+        <h3>公开真实交易基准实验</h3>
+        <p>基于 Olist 确定性抽样（seed <code>202609</code>）与真实 ERPNext v16 导入，覆盖 6 条公开费率规则与 10 类受控异常 × 80 例。</p>
+      </article>
+      <article class="card kpi-card">
+        <div class="kpi-val">16<small>个 Skill</small></div>
+        <h3>版本化 Skill 与三级摘要</h3>
+        <p>每个 Skill 拥有统一 JSON Schema、角色白名单与三级 SHA-256 摘要，加载校验失败即拒绝启动，调用全程落入审计链。</p>
+      </article>
+      <article class="card kpi-card">
+        <div class="kpi-val">HA + PITR<small>已演练</small></div>
+        <h3>故障切换与未知结果恢复</h3>
+        <p>完成 PolarDB 双节点同步复制、主备自动切换与时间点恢复演练；验证按原操作 ID 对账、旧 Worker 隔离与迟到回调拒绝。</p>
+      </article>
+      <article class="card kpi-card">
+        <div class="kpi-val">SHA-256<small>审计链</small></div>
+        <h3>可离线复核的发布产物</h3>
+        <p>追加式审计哈希链支持无数据库离线复算；发布门禁集成 CycloneDX SBOM、依赖锁定、Bandit、pip-audit 与 Trivy 扫描。</p>
+      </article>
     </div>
   </div>
 </section>
 
-<section id="reuse">
+<section id="quickstart">
   <div class="wrap">
-    <h2><em>08 · 开源复用</em>第三方能理解、部署、运行并继续开发</h2>
-    <p class="lead">仓库提供源码、Adapter SDK、JSON Schema、Golden Case、部署指南、CONTRIBUTING 与 SECURITY 流程；企业接入只需实现 Provider 接口并注册。</p>
-<pre class="code"># 一键清洁部署（Docker Compose）
+    <div class="sec-head">
+      <span class="sec-kicker">Quickstart &amp; Documentation</span>
+      <h2>快速部署与开发者文档</h2>
+      <p>通过统一的 Docker Compose Profile 管理本地体验、完整生产栈、企业 ERP 接入与隔离发布门禁。</p>
+    </div>
+
+    <div class="code-shell" id="quickstart-shell">
+      <div class="code-tabs" role="tablist" aria-label="部署场景">
+        <button class="code-tab active" type="button" role="tab" aria-selected="true" data-tab-target="qs-local">本地体验</button>
+        <button class="code-tab" type="button" role="tab" aria-selected="false" data-tab-target="qs-prod">生产基础栈</button>
+        <button class="code-tab" type="button" role="tab" aria-selected="false" data-tab-target="qs-erp">企业 ERP 接入</button>
+        <button class="code-tab" type="button" role="tab" aria-selected="false" data-tab-target="qs-verify">隔离发布验证</button>
+        <button class="copy-btn" id="copy-code" type="button">复制命令</button>
+      </div>
+
+      <div class="code-panel active" id="qs-local" role="tabpanel">
+<pre><code><span class="cm"># 克隆仓库并启动本地演示栈（SQLite + MCP 参考链路 + WebUI）</span>
 git clone https://github.com/ld0574/revguard.git
-cd revguard && cp config/erpnext.env.example config/erpnext.env
-docker compose -f docker-compose.yml up -d
-bash scripts/verify_docker.sh          # 完整发布门禁
-python3 scripts/run_case_e2e.py CASE-2026-0001   # 真实链路回放</pre>
-    <table>
-      <tr><th>扩展点</th><th>说明</th><th>状态</th></tr>
-      <tr><td>ERPNext Provider</td><td>Frappe REST 只读适配，契约测试覆盖鉴权 / 超时 / 分页 / 缺字段 / 不可用</td><td class="tag-live">已验证</td></tr>
-      <tr><td>金蝶 / 用友 / SAP</td><td>统一配置 Schema、对象映射清单、契约测试入口与骨架</td><td class="tag-synth">待验证</td></tr>
-    </table>
-  <h3>六行业迁移矩阵</h3>
-<p class="lead">迁移分三层：<b>直接复用</b>领域无关的治理骨架、<b>替换 Adapter</b> 对接外部系统、<b>重写领域规则</b> 适配业务口径。下表为迁移示意，不等于“零成本支持”；现有业务运行证据属于渠道佣金合成案例。</p>
-<table>
-<tr><th>行业 / 场景</th><th>直接复用</th><th>替换 Adapter</th><th>重写领域规则</th></tr>
-<tr><td>渠道佣金争议（现有运行证据）</td><td>StageTask、审批、能力令牌、幂等、Trace/Audit、执行/验证分离</td><td>CRM、合同、政策、财务接口</td><td>佣金组件、政策时点、L0–L3 阈值</td></tr>
-<tr><td>保险理赔复核</td><td>＋证据缺口与人工升级</td><td>保单、理赔、查勘、支付接口</td><td>责任范围、免赔额、赔付公式、反欺诈阈值</td></tr>
-<tr><td>供应商对账</td><td>＋版本匹配与差异解释</td><td>采购、收货、发票、付款接口</td><td>三单匹配、税额/账期、容差规则</td></tr>
-<tr><td>电商售后退款</td><td>＋一次性写能力与回滚验证</td><td>订单、物流、支付、库存接口</td><td>退款资格、折损、运费与时效规则</td></tr>
-<tr><td>SaaS 计费申诉</td><td>＋确定性金额内核</td><td>订阅、用量、定价、账单接口</td><td>计量窗口、阶梯价格、Credit 规则</td></tr>
-<tr><td>员工费用报销</td><td>＋Principal/RBAC 与审批链</td><td>HR、差旅、发票、支付接口</td><td>费用标准、城市等级、票据与税务规则</td></tr>
-</table>
-<p>16 个 Skill 的迁移分层（直接复用 / 主要替换 Adapter / 必须重写领域规则）见 <a href="https://github.com/ld0574/revguard/blob/main/docs/industry-migration.md">docs/industry-migration.md</a>。</p>
-</div>
-</section>
+cd revguard
+bash scripts/compose_profile.sh local up -d --build
 
-<section id="materials">
-  <div class="wrap">
-    <h2><em>09 · 材料入口</em>视频、PPT、Release 与证据</h2>
-    <div class="grid g3">
-      <div class="card"><h3>决赛 Demo 视频</h3><p>主视频（4:04，真实运行栈逐帧录制）与 90 秒故障备用片段（偏差、冲销与恢复复核）。两条轨道来自 2026-09-18 的真实运行代次 <code>REC-36B14AC3</code> / <code>REC-63A0C9EC</code>；正式包保留原始捕获来源，回放数据会在页面中展示来源版本，未把历史运行改写成正式重跑。视频无音轨、旁白待后期；成片时间轴为展示加速，真实墙钟与逐帧时间戳见证据目录。</p><p><a href="https://github.com/ld0574/revguard/releases/download/v0.6.0/revguard_finals_demo_v0.6.0.mp4">→ 主视频 mp4</a> · <a href="https://github.com/ld0574/revguard/releases/download/v0.6.0/revguard_finals_recovery_90s_v0.6.0.mp4">→ 90 秒故障片段 mp4</a></p><p><a href="https://github.com/ld0574/revguard/releases/tag/v0.6.0">→ v0.6.0 Release（含全部附件与 SHA256SUMS）</a></p></div>
-      <div class="card"><h3>答辩 PPT</h3><p>12 页：概览 / 问题 / 两个案例 / 架构 / 多 Agent / 确定性计算 / 真人审批与参数承诺 / Case1 / Case8 / 真实系统 / 成果与边界 / 开源与迁移。</p><p><a href="https://github.com/ld0574/revguard/releases/tag/v0.6.0">→ v0.6.0 Release 附件</a></p></div>
-      <div class="card"><h3>证据包</h3><p>脱敏 Trace、审计哈希链、恢复记录、CycloneDX SBOM、Trivy 扫描与 SHA256SUMS。</p><p><a href="https://github.com/ld0574/revguard/releases/tag/v0.6.0">→ v0.6.0 Release 附件</a></p></div>
+<span class="cm"># 运行端到端参考案件回放</span>
+python3 scripts/run_case_e2e.py CASE-2026-0001</code></pre>
+      </div>
+
+      <div class="code-panel" id="qs-prod" role="tabpanel">
+<pre><code><span class="cm"># 启动完整生产基础栈（AgentTeams / Matrix + PolarDB + OTel / Grafana 可观测）</span>
+bash scripts/compose_profile.sh production up -d --build
+
+<span class="cm"># 检查各组件健康状态</span>
+bash scripts/compose_profile.sh production ps</code></pre>
+      </div>
+
+      <div class="code-panel" id="qs-erp" role="tabpanel">
+<pre><code><span class="cm"># 准备只读 ERPNext 凭据配置（建议使用 0600 权限私有 env 文件）</span>
+cp config/erpnext.env.example config/erpnext.env
+
+<span class="cm"># 启动企业 ERP 只读接入栈</span>
+bash scripts/compose_profile.sh enterprise up -d --build</code></pre>
+      </div>
+
+      <div class="code-panel" id="qs-verify" role="tabpanel">
+<pre><code><span class="cm"># 在独立 Docker Compose 项目中运行完整发布门禁（不挂载生产卷）</span>
+<span class="cm"># 包含：后端单测、≥90% 覆盖率、PostgreSQL 集成测试、Skill/OpenAPI/回放校验与安全扫描</span>
+bash scripts/verify_docker.sh</code></pre>
+      </div>
     </div>
-    <h2 style="margin-top:56px"><em>摘要 · Abstract</em>中英双语文摘</h2>
-    <p class="lead">RevGuard 将企业渠道佣金结算中的多 Agent 协作与资金安全约束结合：调查、政策匹配与根因解释交给 Agent；金额计算、状态迁移与资金执行由确定性内核完成；L2 调整需真人批准并以能力令牌受控执行，批准参数以摘要承诺锁定；没有实际读取过的事实不得作为执行依据；独立复核失败或结果未知时，系统冻结重试、按原操作 ID 恢复，全程生成可验证审计证据。</p>
-    <p class="en">RevGuard is a multi-agent control plane for high-stakes money movement such as channel commissions. Agents investigate, explain and collaborate; a deterministic kernel computes amounts and enforces the state machine; L2 adjustments require human approval and scoped, one-time capability tokens whose parameters are committed as a canonical digest; execution references must point at facts actually read; an independent verifier re-checks authoritative state, and unknown outcomes freeze retries and recover by original operation ID — with a verifiable audit trail throughout.</p>
+
+    <div class="grid g3" style="margin-top:26px">
+      <article class="card">
+        <h3>核心使用文档</h3>
+        <p>从本地部署到 API 集成与 WebUI 操作的完整工程指引。</p>
+        <ul class="resource-list">
+          <li><a href="https://github.com/ld0574/revguard/blob/main/README.md"><span>项目概览与快速上手</span><span>README →</span></a></li>
+          <li><a href="https://github.com/ld0574/revguard/blob/main/docs/deployment.md"><span>部署、配置与故障恢复</span><span>deployment.md →</span></a></li>
+          <li><a href="https://github.com/ld0574/revguard/blob/main/docs/api.md"><span>API 契约与身份权限模型</span><span>api.md →</span></a></li>
+          <li><a href="https://github.com/ld0574/revguard/blob/main/docs/RevGuard-WebUI%E4%BD%BF%E7%94%A8%E6%89%8B%E5%86%8C.md"><span>WebUI 治理驾驶舱手册</span><span>手册 →</span></a></li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h3>架构设计与规范</h3>
+        <p>深入了解确定性控制面、MCP 隔离、Adapter SDK 与数据口径边界。</p>
+        <ul class="resource-list">
+          <li><a href="https://github.com/ld0574/revguard/blob/main/docs/adr/README.md"><span>架构决策记录（ADR 0001–0007）</span><span>adr/ →</span></a></li>
+          <li><a href="https://github.com/ld0574/revguard/blob/main/docs/adapters.md"><span>企业 ERP Adapter 开发指南</span><span>adapters.md →</span></a></li>
+          <li><a href="https://github.com/ld0574/revguard/blob/main/docs/skill-integrity.md"><span>Skill 三级完整性校验规范</span><span>skill-integrity.md →</span></a></li>
+          <li><a href="https://github.com/ld0574/revguard/blob/main/docs/EVIDENCE_HONESTY.md"><span>证据分级与数据来源口径</span><span>EVIDENCE_HONESTY.md →</span></a></li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h3>发行版与开源社区</h3>
+        <p>基于 Apache-2.0 协议开放源码，欢迎提交 Adapter、规则集与工程改进。</p>
+        <ul class="resource-list">
+          <li><a href="https://github.com/ld0574/revguard/releases/tag/v0.6.0"><span>v0.6.0 发行版与校验产物</span><span>Release →</span></a></li>
+          <li><a href="https://github.com/ld0574/revguard/blob/main/CHANGELOG.md"><span>版本更新日志</span><span>CHANGELOG →</span></a></li>
+          <li><a href="https://github.com/ld0574/revguard/blob/main/CONTRIBUTING.md"><span>贡献与开发流程</span><span>CONTRIBUTING →</span></a></li>
+          <li><a href="https://github.com/ld0574/revguard/blob/main/SECURITY.md"><span>安全漏洞披露策略</span><span>SECURITY →</span></a></li>
+        </ul>
+      </article>
+    </div>
+
+    <div class="cta-banner">
+      <div>
+        <h3>无需部署，立即体验 RevGuard 治理驾驶舱</h3>
+        <p>在纯静态交互沙盒中逐步回放真实 AgentTeams 多智能体协同任务账本、体验人审门禁、浏览 10,000 笔公开数据实验并导出离线可校验的 SHA-256 证据包。</p>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <a class="btn primary" href="replay.html">进入交互式演示 →</a>
+        <a class="btn secondary" href="https://github.com/ld0574/revguard">Star on GitHub</a>
+      </div>
+    </div>
   </div>
 </section>
 
-<footer>
+<footer class="site-footer">
   <div class="wrap">
-    <div class="links">
-      <a href="https://github.com/ld0574/revguard">GitHub</a>
-      <a href="https://github.com/ld0574/revguard/releases/tag/v0.6.0">v0.6.0 Release</a>
-      <a href="https://github.com/ld0574/revguard/blob/main/README.md">文档</a>
-      <a href="https://github.com/ld0574/revguard/blob/main/CONTRIBUTING.md">贡献指南</a>
-      <a href="https://github.com/ld0574/revguard/blob/main/SECURITY.md">安全响应</a>
-      <a href="https://github.com/ld0574/revguard/blob/main/LICENSE">Apache-2.0</a>
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="brand" href="./">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+            <path d="M216,56v56c0,96-88,120-88,120S40,208,40,112V56a8,8,0,0,1,8-8H208A8,8,0,0,1,216,56Z" opacity="0.2"></path>
+            <path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"></path>
+          </svg>
+          <span>Rev<b>Guard</b></span>
+        </a>
+        <p>Deterministic Multi-Agent Control Plane for Financial Operations. 面向高风险资金业务的开源多 Agent 治理控制面。</p>
+      </div>
+      <div class="footer-links">
+        <a href="replay.html">交互式演示</a>
+        <a href="https://github.com/ld0574/revguard">GitHub</a>
+        <a href="https://github.com/ld0574/revguard/releases/tag/v0.6.0">v0.6.0 Release</a>
+        <a href="https://github.com/ld0574/revguard/blob/main/README.md">文档</a>
+        <a href="https://github.com/ld0574/revguard/blob/main/CONTRIBUTING.md">贡献指南</a>
+        <a href="https://github.com/ld0574/revguard/blob/main/SECURITY.md">安全响应</a>
+        <a href="https://github.com/ld0574/revguard/blob/main/LICENSE">Apache-2.0</a>
+      </div>
     </div>
-    <p>RevGuard · GOAI 开源大赛 Agent Infra 赛道决赛项目 · helloworld 团队<br>
-    数据边界：主案例为合成业务数据；公开数据实验使用 Olist 真实交易（CC BY-NC-SA 4.0）叠加合成规则；未宣称任何企业客户生产落地。</p>
+    <div class="footer-bottom">
+      <span>RevGuard v0.6.0 · Apache-2.0 License</span>
+      <span>数据边界：在线演示使用合成业务样本；公开数据实验基于 Olist 真实交易（CC BY-NC-SA 4.0）叠加合成规则，用于功能与工程能力验证。</span>
+    </div>
   </div>
 </footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="生产架构图预览">
+  <button class="lightbox-close" id="lightbox-close" type="button" aria-label="关闭大图">×</button>
+  <img src="assets/revguard-architecture.png" alt="RevGuard 生产架构图大图">
+</div>
+
+<script>
+(() => {
+  const toggle = document.getElementById("menu-toggle");
+  const nav = document.getElementById("primary-nav");
+  if (toggle && nav) {
+    toggle.addEventListener("click", () => {
+      const open = nav.classList.toggle("open");
+      toggle.setAttribute("aria-expanded", String(open));
+    });
+    nav.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => {
+        nav.classList.remove("open");
+        toggle.setAttribute("aria-expanded", "false");
+      });
+    });
+  }
+
+  const tabs = document.querySelectorAll(".code-tab");
+  const panels = document.querySelectorAll(".code-panel");
+  const copyBtn = document.getElementById("copy-code");
+  tabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const target = tab.dataset.tabTarget;
+      tabs.forEach((btn) => {
+        const active = btn === tab;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-selected", String(active));
+      });
+      panels.forEach((panel) => panel.classList.toggle("active", panel.id === target));
+      if (copyBtn) copyBtn.textContent = "复制命令";
+    });
+  });
+  if (copyBtn) {
+    copyBtn.addEventListener("click", async () => {
+      const active = document.querySelector(".code-panel.active pre");
+      if (!active) return;
+      try {
+        await navigator.clipboard.writeText(active.textContent.trim());
+        copyBtn.textContent = "已复制";
+        setTimeout(() => { copyBtn.textContent = "复制命令"; }, 1600);
+      } catch (_err) {
+        copyBtn.textContent = "请手动复制";
+        setTimeout(() => { copyBtn.textContent = "复制命令"; }, 1600);
+      }
+    });
+  }
+
+  const archImg = document.getElementById("arch-img");
+  const lightbox = document.getElementById("lightbox");
+  const lightboxClose = document.getElementById("lightbox-close");
+  if (archImg && lightbox && lightboxClose) {
+    const close = () => lightbox.classList.remove("open");
+    archImg.addEventListener("click", () => lightbox.classList.add("open"));
+    lightboxClose.addEventListener("click", close);
+    lightbox.addEventListener("click", (e) => { if (e.target === lightbox) close(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+  }
+})();
+</script>
 </body>
 </html>
